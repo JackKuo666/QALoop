@@ -681,6 +681,9 @@ window.AnnotationAnalysis = {
         // 行内代码 (`...`)
         html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
+        // 分隔线 (--- / *** / ___)
+        html = html.replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, '<hr>');
+
         // 标题 (h1-h6)
         html = html.replace(/^######\s+(.+)$/gm, '<h6>$1</h6>');
         html = html.replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>');
@@ -701,8 +704,8 @@ window.AnnotationAnalysis = {
         html = html.replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>');
 
         // 无序列表 (- ... 或 * ...)
-        html = html.replace(/^[-*]\s+(.+)$/gm, '<li>$1</li>');
-        html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+        html = html.replace(/^[ \t]*[-*]\s+(.+)$/gm, '<li>$1</li>');
+        html = html.replace(/(<li>.*<\/li>\n?)+/g, function(m) { return '<ul>' + m.replace(/\n/g, '') + '</ul>' + (/\n$/.test(m) ? '\n' : ''); });
 
         // 有序列表 (1. ...)
         html = html.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
@@ -724,8 +727,11 @@ window.AnnotationAnalysis = {
         html = html.replace(/(<\/ul>)\s*<\/p>/g, '$1');
         html = html.replace(/<p>\s*(<table)/g, '$1');
         html = html.replace(/(<\/table>)\s*<\/p>/g, '$1');
-        html = html.replace(/<br>\s*(<(?:table|h[1-6]|ul|pre|blockquote)[\s>])/g, '$1');
+        html = html.replace(/<br>\s*(<(?:table|h[1-6]|ul|pre|blockquote|hr)[\s>])/g, '$1');
         html = html.replace(/(<\/(?:table|h[1-6]|ul|pre|blockquote)>)\s*<br>/g, '$1');
+        html = html.replace(/<p>\s*(<hr>)/g, '$1');
+        html = html.replace(/(<hr>)\s*(?:<br>)*\s*<\/p>/g, '$1');
+        html = html.replace(/(<hr>)\s*<br>/g, '$1');
         html = html.replace(/<p>\s*(<pre>)/g, '$1');
         html = html.replace(/(<\/pre>)\s*<\/p>/g, '$1');
         html = html.replace(/<p>\s*(<blockquote>)/g, '$1');

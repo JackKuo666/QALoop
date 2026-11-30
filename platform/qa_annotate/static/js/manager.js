@@ -1012,7 +1012,7 @@ async function renderProjectsTable(projects, reset = false) {
             </div>
             <div class="project-card-body">
                 <div class="project-card-description">
-                    ${escapeHtml(project.description || t('common.description') || '-')}
+                    ${escapeHtml(project.description || '-')}
                 </div>
                 <div class="project-card-meta">
                     <div class="project-card-meta-item">
@@ -1601,7 +1601,7 @@ function renderProjectDatasetsCards(datasets, reset = false) {
             </div>
             <div class="project-card-body">
                 <div class="project-card-description">
-                    ${escapeHtml(dataset.description || t('common.description') || '-')}
+                    ${escapeHtml(dataset.description || '-')}
                 </div>
                 <div class="project-card-annotation-progress" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e0e0e0;">
                     <div class="loading" style="text-align: center; padding: 8px; color: #999; font-size: 12px;">${t('common.loading')}</div>

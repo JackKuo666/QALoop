@@ -292,6 +292,11 @@ input[type="date"].form-control {
     gap: 8px;
 }
 
+.data-table td .btn {
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
 .action-buttons .btn {
     padding: 6px 12px;
     font-size: 12px;

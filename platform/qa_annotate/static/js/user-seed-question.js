@@ -111,7 +111,7 @@
                 if (!select) return;
 
                 // 清空现有选项（保留第一个提示选项）
-                select.innerHTML = '<option value="">请选择类型...</option>';
+                select.innerHTML = `<option value="">${t('seedQuestion.selectTypePlaceholder')}</option>`;
 
                 // 添加类型选项
                 Object.keys(questionTypes).sort().forEach(type => {
@@ -166,7 +166,7 @@
             if (!tbody) return;
 
             try {
-                tbody.innerHTML = '<tr><td colspan="10" class="loading">加载中...</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="10" class="loading">${t('common.loading')}</td></tr>`;
 
                 const skip = listPaginator.getSkip();
                 const limit = listPaginator.getLimit();
@@ -203,8 +203,8 @@
                         <td>${this.formatDateTime(q.created_at)}</td>
                         <td>
                             <div class="action-buttons">
-                                <button class="btn btn-sm btn-primary" onclick="window.UserSeedQuestion.editQuestion(${q.id})">编辑</button>
-                                <button class="btn btn-sm btn-danger" onclick="window.UserSeedQuestion.deleteQuestion(${q.id})">删除</button>
+                                <button class="btn btn-sm btn-primary" onclick="window.UserSeedQuestion.editQuestion(${q.id})">${t('actions.edit')}</button>
+                                <button class="btn btn-sm btn-danger" onclick="window.UserSeedQuestion.deleteQuestion(${q.id})">${t('actions.delete')}</button>
                             </div>
                         </td>
                     </tr>
@@ -219,7 +219,7 @@
 
             } catch (error) {
                 console.error('加载问题列表失败:', error);
-                tbody.innerHTML = '<tr><td colspan="10" class="loading">加载失败，请刷新重试</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="10" class="loading">${t('common.loadFailedRetry')}</td></tr>`;
             }
         },
 
@@ -587,18 +587,18 @@
 
                     let resultHtml = `
                         <div class="import-result-content">
-                            <h4>导入完成</h4>
+                            <h4>${t('seedQuestion.importCompleteTitle')}</h4>
                             <div class="import-stats">
                                 <div class="stat-item">
-                                    <span class="stat-label">总行数：</span>
+                                    <span class="stat-label">${t('seedQuestion.totalRowsLabel')}</span>
                                     <span class="stat-value">${totalRows}</span>
                                 </div>
                                 <div class="stat-item stat-success">
-                                    <span class="stat-label">成功导入：</span>
+                                    <span class="stat-label">${t('seedQuestion.successImportedLabel')}</span>
                                     <span class="stat-value">${successCount}</span>
                                 </div>
                                 <div class="stat-item stat-error">
-                                    <span class="stat-label">失败：</span>
+                                    <span class="stat-label">${t('seedQuestion.failedRowsLabel')}</span>
                                     <span class="stat-value">${failedCount}</span>
                                 </div>
                             </div>
@@ -607,7 +607,7 @@
                     if (errors.length > 0) {
                         resultHtml += `
                             <div class="import-errors">
-                                <h5>错误信息：</h5>
+                                <h5>${t('seedQuestion.errorInfoTitle')}</h5>
                                 <ul class="error-list">
                                     ${errors.map(error => `<li>${escapeHtml(error)}</li>`).join('')}
                                 </ul>
@@ -638,7 +638,7 @@
                     resultDiv.classList.remove('hidden');
                     resultDiv.innerHTML = `
                         <div class="import-result-content">
-                            <h4 class="text-error">导入失败</h4>
+                            <h4 class="text-error">${t('seedQuestion.importFailedTitle')}</h4>
                             <p class="error-message">${escapeHtml(error.message || t('error.importFailedRetry'))}</p>
                         </div>
                     `;
@@ -653,91 +653,89 @@
         },
 
         showSeedQuestionUsage: function() {
-            // 构建种子问题功能说明内容
             const usageContent = `
                 <div style="max-width: 800px; line-height: 1.6;">
                     <div style="margin-bottom: 20px;">
                         <h3 style="color: #333; border-bottom: 2px solid #2196F3; padding-bottom: 8px;">
-                            种子问题功能说明
+                            ${t('seedQuestion.usageGuideTitle')}
                         </h3>
                         <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-top: 10px;">
-                            <h4 style="margin-top: 0; color: #2196F3;">1. 种子问题管理</h4>
+                            <h4 style="margin-top: 0; color: #2196F3;">${t('seedUsage.s1Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>种子问题是用于生成数据集的基础问题，可以创建、编辑和删除自己的种子问题</li>
-                                <li>每个用户只能查看和管理自己创建的种子问题</li>
-                                <li>支持搜索功能，可以快速查找特定的种子问题</li>
-                                <li>支持分页浏览，方便管理大量种子问题</li>
+                                <li>${t('seedUsage.s1i1')}</li>
+                                <li>${t('seedUsage.s1i2')}</li>
+                                <li>${t('seedUsage.s1i3')}</li>
+                                <li>${t('seedUsage.s1i4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">2. 添加种子问题</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('seedUsage.s2Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>点击"添加问题"按钮可以创建新的种子问题</li>
-                                <li><strong>必填字段：</strong>种子问题内容、类型、亚类</li>
-                                <li><strong>可选字段：</strong>物种/领域、使用的模型、日期、是否人工核验</li>
-                                <li>种子问题内容应尽量详细和具体，便于后续生成高质量的QA对</li>
-                                <li>类型和亚类用于分类管理，请选择合适的分类</li>
+                                <li>${t('seedUsage.s2i1')}</li>
+                                <li><strong>${t('seedUsage.s2i2Label')}</strong> ${t('seedUsage.s2i2Text')}</li>
+                                <li><strong>${t('seedUsage.s2i3Label')}</strong> ${t('seedUsage.s2i3Text')}</li>
+                                <li>${t('seedUsage.s2i4')}</li>
+                                <li>${t('seedUsage.s2i5')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">3. 编辑种子问题</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('seedUsage.s3Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>点击"编辑"按钮可以修改已创建的种子问题</li>
-                                <li>可以更新问题的所有字段，包括内容、分类、附加信息等</li>
-                                <li>编辑后保存即可更新问题信息</li>
+                                <li>${t('seedUsage.s3i1')}</li>
+                                <li>${t('seedUsage.s3i2')}</li>
+                                <li>${t('seedUsage.s3i3')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">4. 批量导入</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('seedUsage.s4Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>支持从CSV文件批量导入种子问题</li>
-                                <li>CSV文件必须包含以下列：种子问题、类型、亚类（必填）</li>
-                                <li>可选列：物种/领域、模型、日期（YYYYMMDD或YYYY-MM-DD格式）、是否核验（是/否）</li>
-                                <li>导入时会显示成功和失败的数量，以及错误信息</li>
-                                <li>批量导入适合一次性添加大量种子问题的场景</li>
+                                <li>${t('seedUsage.s4i1')}</li>
+                                <li>${t('seedUsage.s4i2')}</li>
+                                <li>${t('seedUsage.s4i3')}</li>
+                                <li>${t('seedUsage.s4i4')}</li>
+                                <li>${t('seedUsage.s4i5')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">5. 分类信息</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('seedUsage.s5Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li><strong>类型：</strong>种子问题的主要分类，用于大类别管理</li>
-                                <li><strong>亚类：</strong>在类型下的细分分类，选择类型后才会显示对应的亚类选项</li>
-                                <li>类型和亚类的选项由系统预定义，请从下拉列表中选择</li>
+                                <li><strong>${t('seedUsage.s5i1Label')}</strong> ${t('seedUsage.s5i1Text')}</li>
+                                <li><strong>${t('seedUsage.s5i2Label')}</strong> ${t('seedUsage.s5i2Text')}</li>
+                                <li>${t('seedUsage.s5i3')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">6. 附加信息</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('seedUsage.s6Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li><strong>物种/领域：</strong>用于标识问题所属的特定领域或物种（如：水稻、玉米、小麦等）</li>
-                                <li><strong>使用的模型：</strong>记录生成该问题时使用的AI模型（如：GPT-4、Claude等）</li>
-                                <li><strong>日期：</strong>记录问题的创建或使用日期</li>
-                                <li><strong>是否人工核验：</strong>标记该问题是否经过人工审核和验证</li>
+                                <li><strong>${t('seedUsage.s6i1Label')}</strong> ${t('seedUsage.s6i1Text')}</li>
+                                <li><strong>${t('seedUsage.s6i2Label')}</strong> ${t('seedUsage.s6i2Text')}</li>
+                                <li><strong>${t('seedUsage.s6i3Label')}</strong> ${t('seedUsage.s6i3Text')}</li>
+                                <li><strong>${t('seedUsage.s6i4Label')}</strong> ${t('seedUsage.s6i4Text')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">7. 搜索功能</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('seedUsage.s7Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>在搜索框中输入关键词可以快速查找种子问题</li>
-                                <li>搜索支持实时匹配，输入后会自动过滤结果</li>
-                                <li>清空搜索框可以显示所有问题</li>
+                                <li>${t('seedUsage.s7i1')}</li>
+                                <li>${t('seedUsage.s7i2')}</li>
+                                <li>${t('seedUsage.s7i3')}</li>
                             </ul>
                         </div>
                     </div>
 
                     <div style="margin-bottom: 20px;">
                         <h3 style="color: #333; border-bottom: 2px solid #FF9800; padding-bottom: 8px;">
-                            使用建议
+                            ${t('seedUsage.tipsTitle')}
                         </h3>
                         <div style="background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #FF9800; margin-top: 10px;">
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li><strong>问题质量：</strong>种子问题应尽量详细和具体，避免过于宽泛或模糊的问题</li>
-                                <li><strong>分类准确：</strong>正确选择类型和亚类，便于后续的分类管理和检索</li>
-                                <li><strong>信息完整：</strong>尽量填写附加信息，有助于问题的管理和追溯</li>
-                                <li><strong>批量导入：</strong>对于大量种子问题，建议使用CSV批量导入功能，提高效率</li>
-                                <li><strong>定期整理：</strong>定期检查和整理种子问题，删除重复或不再使用的问题</li>
-                                <li><strong>核验标记：</strong>对于经过人工审核的问题，建议标记"是否人工核验"，提高问题质量的可信度</li>
+                                <li><strong>${t('seedUsage.tip1Label')}</strong> ${t('seedUsage.tip1Text')}</li>
+                                <li><strong>${t('seedUsage.tip2Label')}</strong> ${t('seedUsage.tip2Text')}</li>
+                                <li><strong>${t('seedUsage.tip3Label')}</strong> ${t('seedUsage.tip3Text')}</li>
+                                <li><strong>${t('seedUsage.tip4Label')}</strong> ${t('seedUsage.tip4Text')}</li>
+                                <li><strong>${t('seedUsage.tip5Label')}</strong> ${t('seedUsage.tip5Text')}</li>
+                                <li><strong>${t('seedUsage.tip6Label')}</strong> ${t('seedUsage.tip6Text')}</li>
                             </ul>
                         </div>
                     </div>
                 </div>
             `;
 
-            // 显示对话框（隐藏提交按钮，只显示关闭按钮）
-            openModal('种子问题功能说明', usageContent, null, true);
+            openModal(t('seedQuestion.usageGuideTitle'), usageContent, null, true);
         }
     };
 

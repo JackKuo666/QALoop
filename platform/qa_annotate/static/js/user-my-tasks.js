@@ -60,7 +60,7 @@
             if (!tbody) return;
 
             try {
-                tbody.innerHTML = '<tr><td colspan="10" class="loading">加载中...</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="10" class="loading">${t('common.loading')}</td></tr>`;
 
                 const skip = listPaginator.getSkip();
                 const limit = listPaginator.getLimit();
@@ -132,8 +132,8 @@
 
             } catch (error) {
                 console.error('加载我的任务列表失败:', error);
-                tbody.innerHTML = '<tr><td colspan="10" class="loading">加载失败，请刷新重试</td></tr>';
-                showError('加载我的任务列表失败: ' + (error.message || '未知错误'));
+                tbody.innerHTML = `<tr><td colspan="10" class="loading">${t('common.loadFailedRetry')}</td></tr>`;
+                showError(t('task.loadMyTasksFailed') + ': ' + (error.message || t('common.unknownError')));
             }
         },
 
@@ -244,70 +244,69 @@
         },
 
         showMyTasksUsage: function() {
-            // 构建t('task.usageGuideTitle')内容
             const usageContent = `
                 <div style="max-width: 800px; line-height: 1.6;">
                     <div style="margin-bottom: 20px;">
                         <h3 style="color: #333; border-bottom: 2px solid #2196F3; padding-bottom: 8px;">
-                            t('task.usageGuideTitle')
+                            ${t('task.usageGuideTitle')}
                         </h3>
                         <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-top: 10px;">
-                            <h4 style="margin-top: 0; color: #2196F3;">1. 任务查看</h4>
+                            <h4 style="margin-top: 0; color: #2196F3;">${t('myTasksUsage.s1Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>显示您已领取的所有标注任务</li>
-                                <li>可以查看任务的详细信息，包括数据集名称、任务描述、分类、目标标注数量等</li>
-                                <li>显示任务所属的项目名称、评估目的、要求完成时间等元数据</li>
-                                <li>显示任务的评估维度，帮助您了解标注要求</li>
+                                <li>${t('myTasksUsage.s1i1')}</li>
+                                <li>${t('myTasksUsage.s1i2')}</li>
+                                <li>${t('myTasksUsage.s1i3')}</li>
+                                <li>${t('myTasksUsage.s1i4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">2. 任务进度</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('myTasksUsage.s2Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>实时显示每个任务的标注进度（已标注数量/目标数量）</li>
-                                <li>进度条颜色表示完成情况：绿色（完成）、蓝色（高进度）、黄色（中等进度）、红色（低进度）</li>
-                                <li>进度计算基于必填标注配置，只有完成所有必填配置才算完成一个QA对的标注</li>
+                                <li>${t('myTasksUsage.s2i1')}</li>
+                                <li>${t('myTasksUsage.s2i2')}</li>
+                                <li>${t('myTasksUsage.s2i3')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">3. 任务分类</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('myTasksUsage.s3Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>任务可能包含分类标签，表示该任务需要特定领域的专业知识</li>
-                                <li>只有匹配您账户物种标签的任务才会显示在可领取任务列表中</li>
-                                <li>没有分类标签的任务，所有用户都可以领取</li>
+                                <li>${t('myTasksUsage.s3i1')}</li>
+                                <li>${t('myTasksUsage.s3i2')}</li>
+                                <li>${t('myTasksUsage.s3i3')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">4. 开始标注</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('myTasksUsage.s4Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>点击"开始标注"按钮可以跳转到标注工作台</li>
-                                <li>在标注工作台中，您可以看到该数据集的所有QA对和标注配置</li>
-                                <li>根据评估维度和标注配置完成标注工作</li>
-                                <li>标注完成后，进度会自动更新</li>
+                                <li>${t('myTasksUsage.s4i1')}</li>
+                                <li>${t('myTasksUsage.s4i2')}</li>
+                                <li>${t('myTasksUsage.s4i3')}</li>
+                                <li>${t('myTasksUsage.s4i4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">5. 完成时间</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('myTasksUsage.s5Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>如果任务设置了完成时间，会显示在任务列表中</li>
-                                <li>接近或超过完成时间的任务会有颜色提示（红色表示已过期或即将过期）</li>
-                                <li>请合理安排时间，按时完成标注任务</li>
+                                <li>${t('myTasksUsage.s5i1')}</li>
+                                <li>${t('myTasksUsage.s5i2')}</li>
+                                <li>${t('myTasksUsage.s5i3')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">6. 任务刷新</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('myTasksUsage.s6Title')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>点击"刷新"按钮可以更新任务列表和进度信息</li>
-                                <li>建议在完成标注后刷新页面，查看最新的进度</li>
+                                <li>${t('myTasksUsage.s6i1')}</li>
+                                <li>${t('myTasksUsage.s6i2')}</li>
                             </ul>
                         </div>
                     </div>
 
                     <div style="margin-bottom: 20px;">
                         <h3 style="color: #333; border-bottom: 2px solid #FF9800; padding-bottom: 8px;">
-                            使用建议
+                            ${t('myTasksUsage.tipsTitle')}
                         </h3>
                         <div style="background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #FF9800; margin-top: 10px;">
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li><strong>任务优先级：</strong>根据完成时间合理安排任务优先级，优先处理即将到期的任务</li>
-                                <li><strong>进度跟踪：</strong>定期查看任务进度，确保按时完成标注工作</li>
-                                <li><strong>标注质量：</strong>仔细阅读任务描述和评估维度，确保标注质量符合要求</li>
-                                <li><strong>必填配置：</strong>注意必填标注配置，必须完成所有必填配置才能算完成一个QA对的标注</li>
-                                <li><strong>任务理解：</strong>在开始标注前，仔细阅读任务描述、评估目的和评估维度，充分理解标注要求</li>
+                                <li><strong>${t('myTasksUsage.tip1Label')}</strong> ${t('myTasksUsage.tip1Text')}</li>
+                                <li><strong>${t('myTasksUsage.tip2Label')}</strong> ${t('myTasksUsage.tip2Text')}</li>
+                                <li><strong>${t('myTasksUsage.tip3Label')}</strong> ${t('myTasksUsage.tip3Text')}</li>
+                                <li><strong>${t('myTasksUsage.tip4Label')}</strong> ${t('myTasksUsage.tip4Text')}</li>
+                                <li><strong>${t('myTasksUsage.tip5Label')}</strong> ${t('myTasksUsage.tip5Text')}</li>
                             </ul>
                         </div>
                     </div>

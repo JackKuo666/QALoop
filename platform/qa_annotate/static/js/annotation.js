@@ -1029,7 +1029,7 @@ async function loadPreviousQAPair() {
         }
     } catch (error) {
         console.error('加载上一条QA对失败:', error);
-        showError('加载上一条QA对失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadPreviousQAPairFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1072,7 +1072,7 @@ async function loadNextQAPair() {
         }
     } catch (error) {
         console.error('加载下一条QA对失败:', error);
-        showError('加载下一条QA对失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadNextQAPairFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1092,7 +1092,7 @@ function clearAnnotationForm() {
 function clearAnnotationContent() {
     const qaDisplay = document.getElementById('qaDisplay');
     const annotationFormPanel = document.getElementById('annotationFormPanel');
-    qaDisplay.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">加载中...</div></div>';
+    qaDisplay.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-text">${t('common.loading')}</div></div>`;
     annotationFormPanel.style.display = 'none';
 
     const listContainer = document.getElementById('qaListBody');
@@ -1162,11 +1162,11 @@ function showError(message) {
     if (typeof message === 'object') {
         errorMsg = message.detail || message.message || JSON.stringify(message);
     }
-    showMessage('错误: ' + errorMsg, 'error');
+    showMessage(t('common.errorPrefix') + errorMsg, 'error');
 }
 
 function showSuccess(message) {
-    showMessage('成功: ' + message, 'success');
+    showMessage(t('common.successPrefix') + message, 'success');
 }
 
 // ==================== 滚动监听和懒加载 ====================

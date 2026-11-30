@@ -121,7 +121,7 @@
             if (!tbody) return;
 
             try {
-                tbody.innerHTML = '<tr><td colspan="10" class="loading">加载中...</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="10" class="loading">${t('common.loading')}</td></tr>`;
 
                 const skip = adminPaginator.getSkip();
                 const limit = adminPaginator.getLimit();
@@ -155,7 +155,7 @@
                         <td>${escapeHtml(q.model || '-')}</td>
                         <td>${q.date ? this.formatDate(q.date) : '-'}</td>
                         <td>${q.is_verified ? '✓' : '-'}</td>
-                        <td>${escapeHtml(q.creator_full_name || `用户ID:${q.creator_id}`)}</td>
+                        <td>${escapeHtml(q.creator_full_name || `${t('common.userIdPrefix')}${q.creator_id}`)}</td>
                         <td>${this.formatDateTime(q.created_at)}</td>
                     </tr>
                 `).join('');
@@ -169,7 +169,7 @@
 
             } catch (error) {
                 console.error('加载问题列表失败:', error);
-                tbody.innerHTML = '<tr><td colspan="10" class="loading">加载失败，请刷新重试</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="10" class="loading">${t('common.loadFailedRetry')}</td></tr>`;
             }
         },
 
@@ -185,10 +185,10 @@
         exportQuestions: async function() {
             try {
                 const exportBtn = container.querySelector('#exportBtn');
-                const originalText = exportBtn ? exportBtn.textContent : '导出CSV';
+                const originalText = exportBtn ? exportBtn.textContent : t('common.exportCsv');
                 if (exportBtn) {
                     exportBtn.disabled = true;
-                    exportBtn.textContent = '导出中...';
+                    exportBtn.textContent = t('common.exporting');
                 }
 
                 const response = await fetch('/api/seed-questions/admin/export', {
@@ -197,7 +197,7 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error('导出失败');
+                    throw new Error(t('error.exportFailed'));
                 }
 
                 const blob = await response.blob();
@@ -210,16 +210,16 @@
                 document.body.removeChild(a);
                 window.URL.revokeObjectURL(url);
 
-                showSuccess('导出成功！');
+                showSuccess(t('error.exportSuccess'));
 
             } catch (error) {
                 console.error('导出失败:', error);
-                showError('导出失败，请重试');
+                showError(t('error.exportFailedRetry'));
             } finally {
                 const exportBtn = container.querySelector('#exportBtn');
                 if (exportBtn) {
                     exportBtn.disabled = false;
-                    exportBtn.textContent = '导出CSV';
+                    exportBtn.textContent = t('common.exportCsv');
                 }
             }
         },
@@ -254,8 +254,8 @@
                 let content = `
                     <div style="max-height: 60vh; overflow-y: auto;">
                         <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
-                            <h4 style="margin: 0;">类型和亚类列表</h4>
-                            <button class="btn btn-primary btn-sm" id="addTypeBtn">添加类型/亚类</button>
+                            <h4 style="margin: 0;">${t('seedQuestion.typeListTitle')}</h4>
+                            <button class="btn btn-primary btn-sm" id="addTypeBtn">${t('seedQuestion.addTypeBtn')}</button>
                         </div>
                         <div id="typesListContainer">
                 `;
@@ -263,7 +263,7 @@
                 // 按类型分组显示
                 const sortedTypes = Object.keys(grouped).sort();
                 if (sortedTypes.length === 0) {
-                    content += '<div style="text-align: center; padding: 40px; color: #999;">暂无类型和亚类</div>';
+                    content += `<div style="text-align: center; padding: 40px; color: #999;">${t('seedQuestion.noTypes')}</div>`;
                 } else {
                     sortedTypes.forEach(typeName => {
                         const subtypes = grouped[typeName].sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -279,11 +279,11 @@
                                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
                                     <div>
                                         <span style="font-weight: 500;">${escapeHtml(subtype.subtype)}</span>
-                                        <span style="color: #999; font-size: 12px; margin-left: 8px;">(ID: ${subtype.id}, 顺序: ${subtype.order || 0})</span>
+                                        <span style="color: #999; font-size: 12px; margin-left: 8px;">(ID: ${subtype.id}, ${t('seedQuestion.orderLabel')}: ${subtype.order || 0})</span>
                                     </div>
                                     <div style="display: flex; gap: 8px;">
-                                        <button class="btn btn-sm btn-secondary" onclick="window.SeedQuestionManagement.editType(${subtype.id})">编辑</button>
-                                        <button class="btn btn-sm btn-danger" onclick="window.SeedQuestionManagement.deleteType(${subtype.id})">删除</button>
+                                        <button class="btn btn-sm btn-secondary" onclick="window.SeedQuestionManagement.editType(${subtype.id})">${t('actions.edit')}</button>
+                                        <button class="btn btn-sm btn-danger" onclick="window.SeedQuestionManagement.deleteType(${subtype.id})">${t('actions.delete')}</button>
                                     </div>
                                 </div>
                             `;
@@ -300,7 +300,7 @@
                     </div>
                 `;
 
-                openModal('管理类型和亚类', content, null, true);
+                openModal(t('seedQuestion.manageTypesTitle'), content, null, true);
 
                 // 添加按钮事件
                 const addTypeBtn = document.getElementById('addTypeBtn');
@@ -312,27 +312,27 @@
 
             } catch (error) {
                 console.error('加载类型列表失败:', error);
-                showError('加载类型列表失败: ' + (error.message || '未知错误'));
+                showError(t('seedQuestion.loadTypesFailed') + ': ' + (error.message || t('common.unknownError')));
             }
         },
 
         showAddTypeModal: function() {
-            const title = '添加类型/亚类';
+            const title = t('seedQuestion.addTypeTitle');
             const content = `
                 <form id="addTypeForm">
                     <div class="form-group">
-                        <label>类型名称 *</label>
-                        <input type="text" id="typeName" required minlength="1" maxlength="100" placeholder="例如: 事实性">
+                        <label>${t('seedQuestion.typeNameLabel')}</label>
+                        <input type="text" id="typeName" required minlength="1" maxlength="100" placeholder="${t('seedQuestion.typeNamePlaceholder')}">
                     </div>
                     <div class="form-group">
-                        <label>亚类名称 *</label>
-                        <input type="text" id="subtypeName" required minlength="1" maxlength="100" placeholder="例如: 定义">
+                        <label>${t('seedQuestion.subtypeNameLabel')}</label>
+                        <input type="text" id="subtypeName" required minlength="1" maxlength="100" placeholder="${t('seedQuestion.subtypeNamePlaceholder')}">
                     </div>
                     <div class="form-group">
-                        <label>显示顺序</label>
+                        <label>${t('seedQuestion.displayOrderLabel')}</label>
                         <input type="number" id="typeOrder" value="0" min="0">
                         <small style="color: #666; display: block; margin-top: 4px;">
-                            数字越小越靠前显示
+                            ${t('seedQuestion.displayOrderHint')}
                         </small>
                     </div>
                 </form>
@@ -349,7 +349,7 @@
             const order = parseInt(document.getElementById('typeOrder').value) || 0;
 
             if (!typeName || !subtypeName) {
-                showError('类型名称和亚类名称不能为空');
+                showError(t('seedQuestion.typeNamesRequired'));
                 return;
             }
 
@@ -359,13 +359,13 @@
                     subtype: subtypeName,
                     order: order
                 });
-                showSuccess('类型/亚类添加成功');
+                showSuccess(t('seedQuestion.typeAddedSuccess'));
                 closeModal();
                 // 重新打开管理模态框
                 this.showManageTypesModal();
             } catch (error) {
                 console.error('添加类型失败:', error);
-                showError('添加类型失败: ' + (error.message || '未知错误'));
+                showError(t('seedQuestion.addTypeFailed') + ': ' + (error.message || t('common.unknownError')));
             }
         },
 
@@ -374,26 +374,26 @@
                 const types = await apiGet('/seed-questions/admin/types?limit=1000');
                 const type = types.find(t => t.id === typeId);
                 if (!type) {
-                    showError('类型不存在');
+                    showError(t('seedQuestion.typeNotFound'));
                     return;
                 }
 
-                const title = '编辑类型/亚类';
+                const title = t('seedQuestion.editTypeTitle');
                 const content = `
                     <form id="editTypeForm">
                         <div class="form-group">
-                            <label>类型名称 *</label>
+                            <label>${t('seedQuestion.typeNameLabel')}</label>
                             <input type="text" id="editTypeName" value="${escapeHtml(type.type)}" required minlength="1" maxlength="100">
                         </div>
                         <div class="form-group">
-                            <label>亚类名称 *</label>
+                            <label>${t('seedQuestion.subtypeNameLabel')}</label>
                             <input type="text" id="editSubtypeName" value="${escapeHtml(type.subtype)}" required minlength="1" maxlength="100">
                         </div>
                         <div class="form-group">
-                            <label>显示顺序</label>
+                            <label>${t('seedQuestion.displayOrderLabel')}</label>
                             <input type="number" id="editTypeOrder" value="${type.order || 0}" min="0">
                             <small style="color: #666; display: block; margin-top: 4px;">
-                                数字越小越靠前显示
+                                ${t('seedQuestion.displayOrderHint')}
                             </small>
                         </div>
                     </form>
@@ -404,7 +404,7 @@
                 });
             } catch (error) {
                 console.error('加载类型信息失败:', error);
-                showError('加载类型信息失败: ' + (error.message || '未知错误'));
+                showError(t('seedQuestion.loadTypeInfoFailed') + ': ' + (error.message || t('common.unknownError')));
             }
         },
 
@@ -414,7 +414,7 @@
             const order = parseInt(document.getElementById('editTypeOrder').value) || 0;
 
             if (!typeName || !subtypeName) {
-                showError('类型名称和亚类名称不能为空');
+                showError(t('seedQuestion.typeNamesRequired'));
                 return;
             }
 
@@ -424,29 +424,29 @@
                     subtype: subtypeName,
                     order: order
                 });
-                showSuccess('类型/亚类更新成功');
+                showSuccess(t('seedQuestion.typeUpdatedSuccess'));
                 closeModal();
                 // 重新打开管理模态框
                 this.showManageTypesModal();
             } catch (error) {
                 console.error('更新类型失败:', error);
-                showError('更新类型失败: ' + (error.message || '未知错误'));
+                showError(t('seedQuestion.updateTypeFailed') + ': ' + (error.message || t('common.unknownError')));
             }
         },
 
         deleteType: async function(typeId) {
-            if (!confirm('确定要删除这个类型/亚类吗？删除后无法恢复。')) {
+            if (!confirm(t('seedQuestion.confirmDeleteType'))) {
                 return;
             }
 
             try {
                 await apiDelete(`/seed-questions/admin/types/${typeId}`);
-                showSuccess('类型/亚类删除成功');
+                showSuccess(t('seedQuestion.typeDeletedSuccess'));
                 // 重新打开管理模态框
                 this.showManageTypesModal();
             } catch (error) {
                 console.error('删除类型失败:', error);
-                showError('删除类型失败: ' + (error.message || '未知错误'));
+                showError(t('seedQuestion.deleteTypeFailed') + ': ' + (error.message || t('common.unknownError')));
             }
         }
     };

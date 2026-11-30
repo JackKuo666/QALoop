@@ -28,7 +28,7 @@ window.AnnotationAnalysis = {
             this.renderNotesSummary(stats.notes_summary);
         } catch (error) {
             console.error('加载分析数据失败:', error);
-            this.showError('加载分析数据失败');
+            this.showError(t('analysis.loadDataFailed'));
         }
     },
 
@@ -421,7 +421,7 @@ window.AnnotationAnalysis = {
             if (item.notes.length > 10) {
                 const more = document.createElement('div');
                 more.className = 'notes-more';
-                more.textContent = `还有 ${item.notes.length - 10} 条...`;
+                more.textContent = t('analysis.moreNotes', { count: item.notes.length - 10 });
                 notesList.appendChild(more);
             }
 

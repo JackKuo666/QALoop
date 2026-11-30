@@ -75,7 +75,7 @@ async function handleResponse(response) {
 
     // 如果响应不成功，抛出错误
     if (!response.ok) {
-        const error = new Error(data.detail || data.message || `HTTP错误: ${response.status}`);
+        const error = new Error(data.detail || data.message || `HTTP ${response.status}`);
         error.status = response.status;
         error.data = data;
         throw error;

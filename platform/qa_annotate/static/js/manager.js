@@ -305,7 +305,7 @@ async function loadUserManagement() {
         // 加载HTML
         const htmlResponse = await fetch('/user-management.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载用户管理HTML失败');
+            throw new Error(t('error.loadUserManagementHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -326,7 +326,7 @@ async function loadUserManagement() {
         }
     } catch (error) {
         console.error('加载用户管理模块失败:', error);
-        showError('加载用户管理模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadUserManagementModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -398,7 +398,7 @@ async function loadDatasetManagement() {
         // 加载HTML
         const htmlResponse = await fetch('/dataset-management.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载数据库管理HTML失败');
+            throw new Error(t('error.loadDatabaseManagementHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -419,7 +419,7 @@ async function loadDatasetManagement() {
         }
     } catch (error) {
         console.error('加载数据库管理模块失败:', error);
-        showError('加载数据库管理模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadDatabaseManagementModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -442,13 +442,13 @@ async function ensureDatasetManagementLoaded() {
         }
 
         if (!window.DatasetManagement) {
-            throw new Error('DatasetManagement 模块加载超时');
+            throw new Error(t('error.datasetModuleTimeout'));
         }
 
         return Promise.resolve();
     } catch (error) {
         console.error('加载 DatasetManagement 模块失败:', error);
-        showError('加载数据库管理模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadDatabaseManagementModuleFailed') + ': ' + (error.message || t('common.unknownError')));
         throw error;
     }
 }
@@ -470,11 +470,11 @@ async function editDatasetFromProject(datasetId) {
         if (window.DatasetManagement && window.DatasetManagement.editDataset) {
             await window.DatasetManagement.editDataset(datasetId);
         } else {
-            throw new Error('DatasetManagement.editDataset 方法不可用');
+            throw new Error(t('error.datasetEditUnavailable'));
         }
     } catch (error) {
         console.error('编辑数据库失败:', error);
-        showError('编辑数据库失败: ' + (error.message || '未知错误'));
+        showError(t('error.editDatabaseFailed') + ': ' + (error.message || t('common.unknownError')));
         // 清除标志
         window._editingDatasetFromProject = false;
         window._projectIdToRefresh = null;
@@ -496,7 +496,7 @@ async function loadAnnotationConfigManagement() {
         // 加载HTML
         const htmlResponse = await fetch('/annotation-config-management.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载标注配置管理HTML失败');
+            throw new Error(t('error.loadAnnotationConfigManagementHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -517,7 +517,7 @@ async function loadAnnotationConfigManagement() {
         }
     } catch (error) {
         console.error('加载标注配置管理模块失败:', error);
-        showError('加载标注配置管理模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadAnnotationConfigManagementModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -536,7 +536,7 @@ async function loadSeedQuestionManagement() {
         // 加载HTML
         const htmlResponse = await fetch('/seed-question-management.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载种子问题管理HTML失败');
+            throw new Error(t('error.loadSeedQuestionManagementHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -557,7 +557,7 @@ async function loadSeedQuestionManagement() {
         }
     } catch (error) {
         console.error('加载种子问题管理模块失败:', error);
-        showError('加载种子问题管理模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadSeedQuestionManagementModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -576,7 +576,7 @@ async function loadSystemConfigManagement() {
         // 加载HTML
         const htmlResponse = await fetch('/system-config-management.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载系统配置管理HTML失败');
+            throw new Error(t('error.loadSystemConfigManagementHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -597,7 +597,7 @@ async function loadSystemConfigManagement() {
         }
     } catch (error) {
         console.error('加载系统配置管理模块失败:', error);
-        showError('加载系统配置管理模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadSystemConfigManagementModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -655,7 +655,7 @@ async function handleExportProjectAnnotations(projectId) {
 
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({ detail: t('modal.exportFailed') }));
-            throw new Error(errorData.detail || errorData.message || `HTTP错误: ${response.status}`);
+            throw new Error(errorData.detail || errorData.message || `HTTP ${response.status}`);
         }
 
         // 获取文件名（从Content-Disposition头中提取，或使用默认名称）
@@ -697,7 +697,7 @@ async function handleExportProjectAnnotations(projectId) {
                 window.location.href = `/auth?redirect=${redirectUrl}`;
             }
         }
-        showError(t('modal.exportFailed') + ': ' + (error.message || '未知错误'));
+        showError(t('modal.exportFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -740,11 +740,11 @@ function showProjectUsage() {
 
                     <h4 style="margin-top: 15px; color: #2196F3;">${t('project.usage.section4.title')}</h4>
                     <ul style="margin: 10px 0; padding-left: 20px;">
-                        <li>可以将现有数据集添加到项目中</li>
-                        <li>支持从JSONL文件导入数据集到项目，支持批量导入多个文件</li>
-                        <li>数据集会自动继承项目的标注配置（如果数据集没有自己的配置）</li>
-                        <li>可以查看和管理项目下的所有数据集，包括数据集的统计信息</li>
-                        <li>支持从项目中移除数据集（移除后，数据集的project_id会被设为NULL）</li>
+                        <li>${t('project.usage.section4.item1')}</li>
+                        <li>${t('project.usage.section4.item2')}</li>
+                        <li>${t('project.usage.section4.item5')}</li>
+                        <li>${t('project.usage.section4.item3')}</li>
+                        <li>${t('project.usage.section4.item4')}</li>
                     </ul>
 
                     <h4 style="margin-top: 15px; color: #2196F3;">${t('project.usage.section5.title')}</h4>
@@ -978,7 +978,7 @@ async function loadProjects(reset = false) {
         }
     } catch (error) {
         console.error('加载项目失败:', error);
-        showError('加载项目失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadProjectFailed') + ': ' + (error.message || t('common.unknownError')));
         if (loader) loader.style.display = 'none';
     } finally {
         projectsLoading = false;
@@ -1230,7 +1230,7 @@ async function saveProject() {
             await viewProjectDetail(editingId);
         }
     } catch (error) {
-        showError('保存失败: ' + (error.message || '未知错误'));
+        showError(t('error.saveFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1239,7 +1239,7 @@ async function editProject(projectId) {
         const project = await getProject(projectId);
         showProjectForm(project);
     } catch (error) {
-        showError('加载项目失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadProjectFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1371,7 +1371,7 @@ async function viewProjectDetail(projectId) {
         const detailContainer = document.getElementById('project-detail-container');
 
         if (!projectsList || !detailContainer) {
-            showError('页面元素未找到');
+            showError(t('error.pageElementNotFound'));
             return;
         }
 
@@ -1384,7 +1384,7 @@ async function viewProjectDetail(projectId) {
             try {
                 const response = await fetch('/project-detail.html');
                 if (!response.ok) {
-                    throw new Error('加载详情页失败');
+                    throw new Error(t('error.loadDetailPageFailed'));
                 }
                 const html = await response.text();
                 detailContainer.innerHTML = html;
@@ -1393,7 +1393,7 @@ async function viewProjectDetail(projectId) {
                 updateTemplateTranslations(detailContainer);
             } catch (error) {
                 console.error('加载详情页HTML失败:', error);
-                showError('加载详情页失败: ' + (error.message || '未知错误'));
+                showError(t('error.loadDetailPageFailed') + ': ' + (error.message || t('common.unknownError')));
                 // 恢复显示项目列表
                 projectsList.style.display = 'flex';
                 detailContainer.style.display = 'none';
@@ -1445,7 +1445,7 @@ async function viewProjectDetail(projectId) {
         loadProjectConfigs(projectId);
     } catch (error) {
         console.error('加载项目详情失败:', error);
-        showError('加载项目详情失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadProjectDetailFailed') + ': ' + (error.message || t('common.unknownError')));
         // 恢复显示项目列表
         const projectsList = document.getElementById('projects-list');
         const detailContainer = document.getElementById('project-detail-container');
@@ -1506,7 +1506,7 @@ async function loadAnnotationAnalysis(projectId) {
             // 显示错误信息
             const container = document.getElementById('analysisConfigsContainer');
             if (container) {
-                container.innerHTML = '<div style="color: red; text-align: center; padding: 40px;">加载分析模块失败，请刷新页面重试</div>';
+                container.innerHTML = `<div style="color: red; text-align: center; padding: 40px;">${t('error.loadAnalysisModuleFailed')}</div>`;
             }
         }
     } catch (error) {
@@ -1570,7 +1570,7 @@ async function loadProjectDatasets(projectId, reset = false) {
         }
     } catch (error) {
         console.error('加载项目数据集失败:', error);
-        showError('加载项目数据集失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadProjectDatasetsFailed') + ': ' + (error.message || t('common.unknownError')));
         if (loader) loader.style.display = 'none';
         projectDatasetsLoading = false;
     }
@@ -1808,7 +1808,7 @@ async function showAddDatasetToProjectModal() {
             await addDatasetToProjectHandler(currentProjectId, datasetId);
         });
     } catch (error) {
-        showError('加载数据集列表失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadDatasetListFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1826,7 +1826,7 @@ async function addDatasetToProjectHandler(projectId, datasetId) {
         const datasetsCountEl = getDetailElement('projectDetailDatasetsCount');
         if (datasetsCountEl) datasetsCountEl.textContent = stats.datasets_count || 0;
     } catch (error) {
-        showError('添加数据集失败: ' + (error.message || '未知错误'));
+        showError(t('error.addDatasetFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1876,7 +1876,7 @@ async function removeDatasetFromProjectHandler(projectId, datasetId) {
             await handleRemoveDatasetAction(projectId, datasetId, action);
         });
     } catch (error) {
-        showError('加载数据集信息失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadDatasetInfoSimpleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -1904,8 +1904,8 @@ async function handleRemoveDatasetAction(projectId, datasetId, action) {
         const datasetsCountEl = getDetailElement('projectDetailDatasetsCount');
         if (datasetsCountEl) datasetsCountEl.textContent = stats.datasets_count || 0;
     } catch (error) {
-        const actionText = action === 'remove' ? '移除' : '删除';
-        showError(`${actionText}数据集失败: ` + (error.message || '未知错误'));
+        const errKey = action === 'remove' ? 'error.removeDatasetFailed' : 'error.deleteDatasetFailed';
+        showError(t(errKey) + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -2112,12 +2112,12 @@ async function handleImportDatasetToProject() {
             resultHtml += result.file_results.map(r => {
                 if (r.success) {
                     return `<div style="padding: 4px 0; border-bottom: 1px solid #f0f0f0;">
-                        <strong>${escapeHtml(r.filename)}</strong>: 成功导入 ${r.imported_count} 条，失败 ${r.failed_count} 条
+                        <strong>${escapeHtml(r.filename)}</strong>: ${t('modal.fileImportSuccessLine', { imported: r.imported_count, failed: r.failed_count })}
                         ${r.errors && r.errors.length > 0 ? `<div style="color: #d32f2f; font-size: 12px; margin-left: 20px;">${r.errors.slice(0, 3).map(e => escapeHtml(e)).join('<br>')}</div>` : ''}
                     </div>`;
                 } else {
                     return `<div style="padding: 4px 0; border-bottom: 1px solid #f0f0f0; color: #d32f2f;">
-                        <strong>${escapeHtml(r.filename)}</strong>: 导入失败 - ${escapeHtml(r.error || '未知错误')}
+                        <strong>${escapeHtml(r.filename)}</strong>: ${t('modal.fileImportFailedLine', { error: escapeHtml(r.error || t('common.unknownError')) })}
                     </div>`;
                 }
             }).join('');
@@ -2163,7 +2163,7 @@ async function handleImportDatasetToProject() {
                 window.location.href = `/auth?redirect=${redirectUrl}`;
             }
         }
-        showError(t('modal.importFailed') + ': ' + (error.message || '未知错误'));
+        showError(t('modal.importFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -2278,7 +2278,7 @@ async function addConfigToProjectHandler(projectId, configId) {
         const configsCountEl = getDetailElement('projectDetailConfigsCount');
         if (configsCountEl) configsCountEl.textContent = stats.configs_count || 0;
     } catch (error) {
-        showError('添加标注配置失败: ' + (error.message || '未知错误'));
+        showError(t('error.addConfigFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -2296,7 +2296,7 @@ async function removeConfigFromProjectHandler(projectId, configId) {
         const configsCountEl = getDetailElement('projectDetailConfigsCount');
         if (configsCountEl) configsCountEl.textContent = stats.configs_count || 0;
     } catch (error) {
-        showError('移除标注配置失败: ' + (error.message || '未知错误'));
+        showError(t('error.removeConfigFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -2306,7 +2306,7 @@ async function moveConfigOrder(projectId, configId, direction) {
         showSuccess(t('modal.orderUpdated'));
         loadProjectConfigs(projectId);
     } catch (error) {
-        showError('调整顺序失败: ' + (error.message || '未知错误'));
+        showError(t('error.updateOrderFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -2684,12 +2684,12 @@ async function handleImportProject() {
             resultHtml += result.file_results.map(r => {
                 if (r.success) {
                     return `<div style="padding: 4px 0; border-bottom: 1px solid #f0f0f0;">
-                        <strong>${escapeHtml(r.filename)}</strong>: 成功导入 ${r.imported_count} 条，失败 ${r.failed_count} 条
+                        <strong>${escapeHtml(r.filename)}</strong>: ${t('modal.fileImportSuccessLine', { imported: r.imported_count, failed: r.failed_count })}
                         ${r.errors && r.errors.length > 0 ? `<div style="color: #d32f2f; font-size: 12px; margin-left: 20px;">${r.errors.slice(0, 3).map(e => escapeHtml(e)).join('<br>')}</div>` : ''}
                     </div>`;
                 } else {
                     return `<div style="padding: 4px 0; border-bottom: 1px solid #f0f0f0; color: #d32f2f;">
-                        <strong>${escapeHtml(r.filename)}</strong>: 导入失败 - ${escapeHtml(r.error || '未知错误')}
+                        <strong>${escapeHtml(r.filename)}</strong>: ${t('modal.fileImportFailedLine', { error: escapeHtml(r.error || t('common.unknownError')) })}
                     </div>`;
                 }
             }).join('');
@@ -2733,6 +2733,6 @@ async function handleImportProject() {
                 window.location.href = `/auth?redirect=${redirectUrl}`;
             }
         }
-        showError(t('modal.importFailed') + ': ' + (error.message || '未知错误'));
+        showError(t('modal.importFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }

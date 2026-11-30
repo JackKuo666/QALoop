@@ -162,7 +162,7 @@ async function loadUserSeedQuestion() {
         // 加载HTML
         const htmlResponse = await fetch('/user-seed-question.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载种子问题HTML失败');
+            throw new Error(t('error.loadSeedQuestionHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -185,7 +185,7 @@ async function loadUserSeedQuestion() {
         }
     } catch (error) {
         console.error('加载种子问题模块失败:', error);
-        showError('加载种子问题模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadSeedQuestionModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -204,7 +204,7 @@ async function loadUserAvailableTasks() {
         // 加载HTML
         const htmlResponse = await fetch('/user-available-tasks.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载可领取任务HTML失败');
+            throw new Error(t('error.loadAvailableTasksHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -225,7 +225,7 @@ async function loadUserAvailableTasks() {
         }
     } catch (error) {
         console.error('加载可领取任务模块失败:', error);
-        showError('加载可领取任务模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadAvailableTasksModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -244,7 +244,7 @@ async function loadUserMyTasks() {
         // 加载HTML
         const htmlResponse = await fetch('/user-my-tasks.html');
         if (!htmlResponse.ok) {
-            throw new Error('加载我的任务HTML失败');
+            throw new Error(t('error.loadMyTasksHTMLFailed'));
         }
         container.innerHTML = await htmlResponse.text();
 
@@ -265,7 +265,7 @@ async function loadUserMyTasks() {
         }
     } catch (error) {
         console.error('加载我的任务模块失败:', error);
-        showError('加载我的任务模块失败: ' + (error.message || '未知错误'));
+        showError(t('error.loadMyTasksModuleFailed') + ': ' + (error.message || t('common.unknownError')));
     }
 }
 
@@ -316,7 +316,7 @@ function showSuccess(message) {
 
 function showError(message) {
     // 简单的错误提示，可以后续改进为更好的UI
-    alert('错误: ' + message);
+    alert(t('common.errorPrefix') + message);
 }
 
 function escapeHtml(text) {

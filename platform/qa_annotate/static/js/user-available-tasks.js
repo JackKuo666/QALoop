@@ -53,7 +53,7 @@
             if (!tbody) return;
 
             try {
-                tbody.innerHTML = '<tr><td colspan="9" class="loading">加载中...</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="9" class="loading">${t('common.loading')}</td></tr>`;
 
                 const skip = listPaginator.getSkip();
                 const limit = listPaginator.getLimit();

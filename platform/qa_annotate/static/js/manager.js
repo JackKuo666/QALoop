@@ -605,19 +605,19 @@ async function loadSystemConfigManagement() {
 
 async function exportProjectAnnotations(projectId) {
     // 显示格式选择对话框
-    const title = '导出项目所有标注';
+    const title = t('modal.exportTitle');
     const content = `
         <form id="exportProjectForm">
             <div class="form-group">
-                <label>导出格式 *</label>
+                <label>${t('modal.exportFormatLabel')}</label>
                 <select id="exportProjectFormat" required>
-                    <option value="json">JSON格式（完整数据）</option>
-                    <option value="csv">CSV格式（表格数据）</option>
+                    <option value="json">${t('modal.exportJsonOption')}</option>
+                    <option value="csv">${t('modal.exportCsvOption')}</option>
                 </select>
                 <small style="color: #666; display: block; margin-top: 4px;">
-                    JSON格式包含完整的标注结果和QA对信息，适合程序处理。<br>
-                    CSV格式是扁平化的表格数据，适合在Excel中查看和分析。<br>
-                    将导出项目下所有数据集的标注，每个数据集使用数据集名称命名。
+                    ${t('modal.exportJsonHelp')}<br>
+                    ${t('modal.exportCsvHelp')}<br>
+                    ${t('modal.exportAllHint')}
                 </small>
             </div>
         </form>
@@ -632,7 +632,7 @@ async function handleExportProjectAnnotations(projectId) {
     const format = document.getElementById('exportProjectFormat').value;
 
     if (!format) {
-        showError('请选择导出格式');
+        showError(t('modal.selectExportFormat'));
         return;
     }
 
@@ -654,7 +654,7 @@ async function handleExportProjectAnnotations(projectId) {
         });
 
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ detail: '导出失败' }));
+            const errorData = await response.json().catch(() => ({ detail: t('modal.exportFailed') }));
             throw new Error(errorData.detail || errorData.message || `HTTP错误: ${response.status}`);
         }
 
@@ -683,7 +683,7 @@ async function handleExportProjectAnnotations(projectId) {
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
 
-        showSuccess(`项目所有标注已导出为ZIP格式（${format.toUpperCase()}）`);
+        showSuccess(t('modal.exportSuccess', { format: format.toUpperCase() }));
         closeModal();
 
     } catch (error) {
@@ -697,7 +697,7 @@ async function handleExportProjectAnnotations(projectId) {
                 window.location.href = `/auth?redirect=${redirectUrl}`;
             }
         }
-        showError('导出失败: ' + (error.message || '未知错误'));
+        showError(t('modal.exportFailed') + ': ' + (error.message || '未知错误'));
     }
 }
 
@@ -1098,28 +1098,28 @@ function showProjectForm(project = null) {
                        placeholder="${t('project.tagsPlaceholder')}">
             </div>
             <div class="form-group">
-                <label>数据来源</label>
+                <label>${t('modal.sourceLabel')}</label>
                 <input type="text" id="projectSource" value="${project ? escapeHtml(project.source || '') : ''}"
                        maxlength="200">
             </div>
             <div class="form-group">
-                <label>数据来源URL</label>
+                <label>${t('modal.sourceUrlLabel')}</label>
                 <input type="url" id="projectSourceUrl" value="${project ? escapeHtml(project.source_url || '') : ''}"
                        maxlength="500">
             </div>
             <div class="form-group">
-                <label>要显示的extra字段（用逗号分隔）</label>
+                <label>${t('modal.extraFieldsLabel')}</label>
                 <input type="text" id="projectDisplayExtraFields"
                        value="${project && project.display_extra_fields ? project.display_extra_fields.join(', ') : ''}"
-                       placeholder="例如: field1, field2">
+                       placeholder="${t('modal.extraFieldsExample')}">
             </div>
             <div class="form-group">
-                <label>评估目的 <span style="color: red;">*</span></label>
+                <label>${t('modal.evaluationPurposeLabel')} <span style="color: red;">*</span></label>
                 <textarea id="projectEvaluationPurpose" rows="2" maxlength="500" required
-                          placeholder="请输入项目的评估目的">${project && project.metadata && project.metadata.evaluation_purpose ? escapeHtml(project.metadata.evaluation_purpose) : ''}</textarea>
+                          placeholder="${t('modal.evaluationPurposePlaceholder')}">${project && project.metadata && project.metadata.evaluation_purpose ? escapeHtml(project.metadata.evaluation_purpose) : ''}</textarea>
             </div>
             <div class="form-group">
-                <label>完成时间 <span style="color: red;">*</span></label>
+                <label>${t('modal.deadlineLabel')} <span style="color: red;">*</span></label>
                 <input type="datetime-local" id="projectDeadline" required
                        value="${project && project.metadata && project.metadata.deadline ? (() => {
                            const deadline = project.metadata.deadline;
@@ -1133,7 +1133,7 @@ function showProjectForm(project = null) {
                            return deadline;
                        })() : ''}">
                 <small style="color: #666; display: block; margin-top: 4px;">
-                    请填写到具体几点（例如：2024-12-31 18:00）
+                    ${t('modal.deadlineHint')}
                 </small>
             </div>
         </form>
@@ -1159,15 +1159,15 @@ async function saveProject() {
 
     // 验证必填字段
     if (!description) {
-        showError('任务描述不能为空');
+        showError(t('modal.taskDescRequired'));
         return;
     }
     if (!evaluationPurpose) {
-        showError('评估目的不能为空');
+        showError(t('modal.evaluationPurposeRequired'));
         return;
     }
     if (!deadline) {
-        showError('要求完成时间不能为空');
+        showError(t('modal.deadlineRequired'));
         return;
     }
 
@@ -1206,10 +1206,10 @@ async function saveProject() {
 
         if (editingId) {
             await updateProject(editingId, data);
-            showSuccess('项目更新成功');
+            showSuccess(t('modal.projectUpdated'));
         } else {
             await createProject(data);
-            showSuccess('项目创建成功');
+            showSuccess(t('modal.projectCreated'));
         }
 
         closeModal();
@@ -1218,7 +1218,7 @@ async function saveProject() {
             projectsLoadedCount = 0;
             projectsHasMore = true;
             const container = document.getElementById('projectsCardContainer');
-            if (container) container.innerHTML = '<div class="loading" style="text-align: center; padding: 40px; color: #999;">加载中...</div>';
+            if (container) container.innerHTML = '<div class="loading" style="text-align: center; padding: 40px; color: #999;">' + t('common.loading') + '</div>';
             loadProjects(true);
         } else {
             // 编辑项目后，刷新当前显示的项目卡片
@@ -1743,7 +1743,7 @@ function initProjectDatasetsLazyLoad(projectId) {
         loader.style.textAlign = 'center';
         loader.style.padding = '20px';
         loader.style.color = '#999';
-        loader.innerHTML = '<div class="loading">加载中...</div>';
+        loader.innerHTML = '<div class="loading">' + t('common.loading') + '</div>';
 
         const detailContainer = document.getElementById('project-detail-container');
         const datasetsTab = detailContainer?.querySelector('#project-datasets');
@@ -1781,16 +1781,16 @@ async function showAddDatasetToProjectModal() {
         const availableDatasets = allDatasets.filter(d => !projectDatasetIds.has(d.id));
 
         if (availableDatasets.length === 0) {
-            showError('没有可添加的数据集');
+            showError(t('modal.noDatasetsToAdd'));
             return;
         }
 
         const content = `
             <form id="addDatasetToProjectForm">
                 <div class="form-group">
-                    <label>选择数据集 *</label>
+                    <label>${t('modal.selectDatasetLabel')}</label>
                     <select id="datasetSelectForProject" required>
-                        <option value="">请选择数据集...</option>
+                        <option value="">${t('modal.selectDatasetPlaceholder')}</option>
                         ${availableDatasets.map(d => `
                             <option value="${d.id}">${escapeHtml(d.name)} (ID: ${d.id})</option>
                         `).join('')}
@@ -1799,10 +1799,10 @@ async function showAddDatasetToProjectModal() {
             </form>
         `;
 
-        openModal('添加数据集到项目', content, async () => {
+        openModal(t('modal.addDatasetTitle'), content, async () => {
             const datasetId = parseInt(document.getElementById('datasetSelectForProject').value);
             if (!datasetId) {
-                showError('请选择数据集');
+                showError(t('modal.selectDatasetRequired'));
                 return;
             }
             await addDatasetToProjectHandler(currentProjectId, datasetId);
@@ -1815,7 +1815,7 @@ async function showAddDatasetToProjectModal() {
 async function addDatasetToProjectHandler(projectId, datasetId) {
     try {
         await addDatasetToProject(projectId, datasetId);
-        showSuccess('数据集已添加到项目');
+        showSuccess(t('modal.datasetAdded'));
         closeModal();
         // 重置懒加载状态并重新加载
         projectDatasetsLoadedCount = 0;
@@ -1834,15 +1834,15 @@ async function removeDatasetFromProjectHandler(projectId, datasetId) {
     try {
         // 获取数据集信息以显示名称
         const dataset = await apiGet(`/datasets/${datasetId}`);
-        const datasetName = dataset.name || `数据集 ${datasetId}`;
+        const datasetName = dataset.name || t('modal.datasetDefaultName', { id: datasetId });
 
         // 显示选择对话框
-        const title = '移除数据集';
+        const title = t('modal.removeDatasetTitle');
         const content = `
             <div style="margin-bottom: 16px;">
-                <p>请选择操作方式：</p>
+                <p>${t('modal.chooseAction')}</p>
                 <p style="color: #666; font-size: 14px; margin-top: 8px;">
-                    数据集：<strong>${escapeHtml(datasetName)}</strong> (ID: ${datasetId})
+                    ${t('modal.datasetColon')} <strong>${escapeHtml(datasetName)}</strong> (ID: ${datasetId})
                 </p>
             </div>
             <form id="removeDatasetForm">
@@ -1850,15 +1850,15 @@ async function removeDatasetFromProjectHandler(projectId, datasetId) {
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px; border: 2px solid #2196F3; border-radius: 4px; margin-bottom: 12px;">
                         <input type="radio" name="removeAction" value="remove" checked style="margin: 0; width: auto; height: auto;">
                         <div style="flex: 1;">
-                            <div style="font-weight: bold; margin-bottom: 4px;">仅移出项目</div>
-                            <div style="color: #666; font-size: 12px;">数据集将从项目中移除，但不会被删除，仍可在数据集管理中查看</div>
+                            <div style="font-weight: bold; margin-bottom: 4px;">${t('modal.removeFromProjectOnly')}</div>
+                            <div style="color: #666; font-size: 12px;">${t('modal.removeOnlyDesc')}</div>
                         </div>
                     </label>
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px; border: 2px solid #d32f2f; border-radius: 4px;">
                         <input type="radio" name="removeAction" value="delete" style="margin: 0; width: auto; height: auto;">
                         <div style="flex: 1;">
-                            <div style="font-weight: bold; margin-bottom: 4px; color: #d32f2f;">删除数据集</div>
-                            <div style="color: #666; font-size: 12px;">数据集将被永久删除，包括所有关联的QA对，此操作不可恢复</div>
+                            <div style="font-weight: bold; margin-bottom: 4px; color: #d32f2f;">${t('modal.deleteDataset')}</div>
+                            <div style="color: #666; font-size: 12px;">${t('modal.datasetDeleteWarning')}</div>
                         </div>
                     </label>
                 </div>
@@ -1869,7 +1869,7 @@ async function removeDatasetFromProjectHandler(projectId, datasetId) {
             const modalBody = document.getElementById('modalBody');
             const selectedAction = modalBody.querySelector('input[name="removeAction"]:checked');
             if (!selectedAction) {
-                showError('请选择操作方式');
+                showError(t('modal.chooseActionRequired'));
                 return;
             }
             const action = selectedAction.value;
@@ -1885,11 +1885,11 @@ async function handleRemoveDatasetAction(projectId, datasetId, action) {
         if (action === 'remove') {
             // 仅移出项目
             await removeDatasetFromProject(projectId, datasetId);
-            showSuccess('数据集已从项目移除');
+            showSuccess(t('modal.datasetRemovedFromProject'));
         } else if (action === 'delete') {
             // 删除数据集
             await apiDelete(`/datasets/${datasetId}`);
-            showSuccess('数据集已删除');
+            showSuccess(t('modal.datasetDeleted'));
         }
 
         closeModal();
@@ -1928,84 +1928,84 @@ async function loadUsersForSelect() {
 
 async function showImportDatasetToProjectForm() {
     if (!currentProjectId) {
-        showError('请先选择项目');
+        showError(t('modal.selectProjectFirst'));
         return;
     }
 
     // 加载用户列表
     const users = await loadUsersForSelect();
-    const userOptions = '<option value="">无</option>' + users.map(user =>
+    const userOptions = '<option value="">' + t('modal.none') + '</option>' + users.map(user =>
         `<option value="${user.id}">${escapeHtml(user.username)}${user.full_name ? ' (' + escapeHtml(user.full_name) + ')' : ''}</option>`
     ).join('');
 
-    const title = '导入数据集到项目';
+    const title = t('modal.importDatasetTitle');
     const content = `
         <form id="importDatasetToProjectForm">
             <div class="form-group">
-                <label>选择JSONL文件 *</label>
+                <label>${t('modal.selectJsonlLabel')}</label>
                 <input type="file" id="importDatasetToProjectFile" accept=".jsonl" multiple required>
                 <small style="color: #666; display: block; margin-top: 4px;">
-                    可以选择多个.jsonl格式的文件，每个文件将作为一个数据集导入
+                    ${t('modal.importJsonlHint')}
                 </small>
                 <div id="importDatasetToProjectFilesList" style="margin-top: 12px; display: none;">
-                    <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">已选择的文件：</h4>
+                    <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">${t('modal.selectedFiles')}</h4>
                     <div id="importDatasetToProjectFilesPreview" style="max-height: 200px; overflow-y: auto; border: 1px solid #e0e0e0; padding: 8px; border-radius: 4px;"></div>
                 </div>
             </div>
             <div style="border-top: 1px solid #e0e0e0; margin: 16px 0; padding-top: 16px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">数据集元数据（可选）</h4>
+                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">${t('modal.datasetMetaOptional')}</h4>
                 <small style="color: #666; display: block; margin-bottom: 12px;">
-                    如果填写了以下字段，将优先使用这些值，而不是文件中的元数据
+                    ${t('modal.metaOverrideHint')}
                 </small>
                 <div class="form-group">
-                    <label>数据集名称 *</label>
-                    <input type="text" id="importDatasetToProjectName" placeholder="如果不填写，将使用文件名">
+                    <label>${t('modal.datasetNameLabel')}</label>
+                    <input type="text" id="importDatasetToProjectName" placeholder="${t('modal.datasetNameDefaultPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>描述</label>
-                    <textarea id="importDatasetToProjectDescription" rows="2" placeholder="数据集描述"></textarea>
+                    <label>${t('modal.descriptionLabel')}</label>
+                    <textarea id="importDatasetToProjectDescription" rows="2" placeholder="${t('modal.datasetDescPlaceholder')}"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>版本</label>
-                    <input type="text" id="importDatasetToProjectVersion" placeholder="例如: 1.0">
+                    <label>${t('modal.versionLabel')}</label>
+                    <input type="text" id="importDatasetToProjectVersion" placeholder="${t('modal.versionPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>分类</label>
-                    <input type="text" id="importDatasetToProjectCategory" placeholder="数据集分类">
+                    <label>${t('modal.categoryLabel')}</label>
+                    <input type="text" id="importDatasetToProjectCategory" placeholder="${t('modal.datasetCategoryPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>状态</label>
+                    <label>${t('modal.statusLabel')}</label>
                     <select id="importDatasetToProjectStatus">
-                        <option value="active">激活</option>
-                        <option value="inactive">禁用</option>
-                        <option value="archived">归档</option>
+                        <option value="active">${t('modal.statusActive')}</option>
+                        <option value="inactive">${t('modal.statusInactive')}</option>
+                        <option value="archived">${t('modal.statusArchived')}</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>标签（逗号分隔）</label>
-                    <input type="text" id="importDatasetToProjectTags" placeholder="例如: 标签1,标签2,标签3">
+                    <label>${t('modal.tagsLabel')}</label>
+                    <input type="text" id="importDatasetToProjectTags" placeholder="${t('modal.tagsPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>数据来源</label>
-                    <input type="text" id="importDatasetToProjectSource" placeholder="数据来源">
+                    <label>${t('modal.sourceLabel')}</label>
+                    <input type="text" id="importDatasetToProjectSource" placeholder="${t('modal.sourceLabel')}">
                 </div>
                 <div class="form-group">
-                    <label>来源URL</label>
+                    <label>${t('modal.sourceUrlShortLabel')}</label>
                     <input type="url" id="importDatasetToProjectSourceUrl" placeholder="https://example.com">
                 </div>
                 <div class="form-group">
-                    <label>标注者</label>
+                    <label>${t('modal.annotatorLabel')}</label>
                     <select id="importDatasetToProjectAnnotatorId">
                         ${userOptions}
                     </select>
                     <small style="color: #666; display: block; margin-top: 4px;">
-                        指定负责标注该数据集的用户（可选）
+                        ${t('modal.annotatorHint')}
                     </small>
                 </div>
             </div>
             <div class="form-group">
                 <div id="importDatasetToProjectProgress" style="display: none;">
-                    <p style="color: #666;">正在导入，请稍候...</p>
+                    <p style="color: #666;">${t('modal.importingWait')}</p>
                 </div>
                 <div id="importDatasetToProjectResult" style="display: none;"></div>
             </div>
@@ -2039,7 +2039,7 @@ async function showImportDatasetToProjectForm() {
 
 async function handleImportDatasetToProject() {
     if (!currentProjectId) {
-        showError('请先选择项目');
+        showError(t('modal.selectProjectFirst'));
         return;
     }
 
@@ -2047,14 +2047,14 @@ async function handleImportDatasetToProject() {
     const files = Array.from(fileInput.files);
 
     if (files.length === 0) {
-        showError('请至少选择一个文件');
+        showError(t('modal.selectAtLeastOneFile'));
         return;
     }
 
     // 验证文件格式
     for (const file of files) {
         if (!file.name.endsWith('.jsonl')) {
-            showError(`文件 ${file.name} 不是.jsonl格式`);
+            showError(t('modal.fileNotJsonl', { name: file.name }));
             return;
         }
     }
@@ -2102,12 +2102,12 @@ async function handleImportDatasetToProject() {
         progressDiv.style.display = 'none';
         resultDiv.style.display = 'block';
 
-        const successMsg = `导入完成！成功导入 ${result.successful_files}/${result.total_files} 个文件到项目 "${result.project_name}"，共 ${result.total_imported} 条QA对，失败 ${result.total_failed} 条`;
+        const successMsg = t('modal.importDatasetSuccess', { success: result.successful_files, total: result.total_files, project: result.project_name, imported: result.total_imported, failed: result.total_failed });
 
         let resultHtml = `<p style="color: #2e7d32; font-weight: bold;">${successMsg}</p>`;
 
         if (result.file_results && result.file_results.length > 0) {
-            resultHtml += '<details style="margin-top: 12px;"><summary style="cursor: pointer; font-weight: bold;">文件导入详情</summary>';
+            resultHtml += '<details style="margin-top: 12px;"><summary style="cursor: pointer; font-weight: bold;">' + t('modal.fileImportDetails') + '</summary>';
             resultHtml += '<div style="margin-top: 8px; max-height: 300px; overflow-y: auto;">';
             resultHtml += result.file_results.map(r => {
                 if (r.success) {
@@ -2125,7 +2125,7 @@ async function handleImportDatasetToProject() {
         }
 
         if (result.errors && result.errors.length > 0) {
-            resultHtml += `<details style="margin-top: 12px;"><summary style="cursor: pointer; color: #d32f2f; font-weight: bold;">错误详情 (显示前${Math.min(result.errors.length, 10)}个)</summary>`;
+            resultHtml += `<details style="margin-top: 12px;"><summary style="cursor: pointer; color: #d32f2f; font-weight: bold;">${t('modal.errorDetails', { count: Math.min(result.errors.length, 10) })}</summary>`;
             resultHtml += `<ul style="margin-top: 8px; padding-left: 20px; max-height: 200px; overflow-y: auto;">`;
             resultHtml += result.errors.slice(0, 10).map(err => `<li style="color: #d32f2f; margin: 4px 0;">${escapeHtml(err)}</li>`).join('');
             resultHtml += '</ul></details>';
@@ -2163,7 +2163,7 @@ async function handleImportDatasetToProject() {
                 window.location.href = `/auth?redirect=${redirectUrl}`;
             }
         }
-        showError('导入失败: ' + (error.message || '未知错误'));
+        showError(t('modal.importFailed') + ': ' + (error.message || '未知错误'));
     }
 }
 
@@ -2270,7 +2270,7 @@ async function showAddConfigToProjectModal() {
 async function addConfigToProjectHandler(projectId, configId) {
     try {
         await addConfigToProject(projectId, configId);
-        showSuccess('标注配置已添加到项目');
+        showSuccess(t('modal.configAdded'));
         closeModal();
         loadProjectConfigs(projectId);
         // 更新统计信息
@@ -2283,13 +2283,13 @@ async function addConfigToProjectHandler(projectId, configId) {
 }
 
 async function removeConfigFromProjectHandler(projectId, configId) {
-    if (!confirm('确定要从项目中移除这个标注配置吗？')) {
+    if (!confirm(t('modal.confirmRemoveConfig'))) {
         return;
     }
 
     try {
         await removeConfigFromProject(projectId, configId);
-        showSuccess('标注配置已从项目移除');
+        showSuccess(t('modal.configRemoved'));
         loadProjectConfigs(projectId);
         // 更新统计信息
         const stats = await getProjectStats(projectId);
@@ -2303,7 +2303,7 @@ async function removeConfigFromProjectHandler(projectId, configId) {
 async function moveConfigOrder(projectId, configId, direction) {
     try {
         await apiPost(`/projects/${projectId}/configs/${configId}/move?direction=${direction}`);
-        showSuccess('顺序调整成功');
+        showSuccess(t('modal.orderUpdated'));
         loadProjectConfigs(projectId);
     } catch (error) {
         showError('调整顺序失败: ' + (error.message || '未知错误'));
@@ -2313,110 +2313,110 @@ async function moveConfigOrder(projectId, configId, direction) {
 // ==================== 导入项目 ====================
 
 function showImportProjectForm() {
-    const title = '导入项目';
+    const title = t('modal.importProjectTitle');
     const content = `
         <form id="importProjectForm">
             <div class="form-group">
-                <label>选择JSONL文件 *</label>
+                <label>${t('modal.selectJsonlLabel')}</label>
                 <input type="file" id="importProjectFiles" accept=".jsonl" multiple required>
                 <small style="color: #666; display: block; margin-top: 4px;">
-                    可以选择多个.jsonl格式的文件，每个文件将作为一个数据集导入
+                    ${t('modal.importJsonlHint')}
                 </small>
                 <div id="importProjectFilesList" style="margin-top: 12px; display: none;">
-                    <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">已选择的文件：</h4>
+                    <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">${t('modal.selectedFiles')}</h4>
                     <div id="importProjectFilesPreview" style="max-height: 200px; overflow-y: auto; border: 1px solid #e0e0e0; padding: 8px; border-radius: 4px;"></div>
                 </div>
             </div>
 
             <div style="border-top: 1px solid #e0e0e0; margin: 16px 0; padding-top: 16px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">导入模式</h4>
+                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">${t('modal.importMode')}</h4>
                 <div class="form-group" style="display: flex; gap: 24px; align-items: center; flex-wrap: nowrap;">
                     <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; white-space: nowrap; flex-shrink: 0;">
                         <input type="radio" name="importMode" value="new" checked style="margin: 0; width: auto; height: auto; flex-shrink: 0;">
-                        <span>创建新项目</span>
+                        <span>${t('modal.createNewProject')}</span>
                     </label>
                     <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; white-space: nowrap; flex-shrink: 0;">
                         <input type="radio" name="importMode" value="existing" style="margin: 0; width: auto; height: auto; flex-shrink: 0;">
-                        <span>导入到现有项目</span>
+                        <span>${t('modal.importToExisting')}</span>
                     </label>
                 </div>
                 <div id="existingProjectSelect" style="display: none; margin-top: 12px;">
-                    <label>选择项目 *</label>
+                    <label>${t('modal.selectProjectLabel')}</label>
                     <select id="importProjectExistingId" class="form-control">
-                        <option value="">请选择项目...</option>
+                        <option value="">${t('modal.selectProjectPlaceholder')}</option>
                     </select>
                 </div>
             </div>
 
             <div id="newProjectInfoSection" style="border-top: 1px solid #e0e0e0; margin: 16px 0; padding-top: 16px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">项目信息（创建新项目时必填）</h4>
+                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">${t('modal.importProjectSectionInfo')}</h4>
                 <div class="form-group">
-                    <label>项目名称 *</label>
-                    <input type="text" id="importProjectName" placeholder="项目名称" required>
+                    <label>${t('modal.projectNameLabel')}</label>
+                    <input type="text" id="importProjectName" placeholder="${t('modal.projectNamePlaceholder')}" required>
                 </div>
                 <div class="form-group">
-                    <label>描述 <span style="color: red;">*</span></label>
-                    <textarea id="importProjectDescription" rows="2" placeholder="项目描述" required></textarea>
+                    <label>${t('modal.descriptionLabel')} <span style="color: red;">*</span></label>
+                    <textarea id="importProjectDescription" rows="2" placeholder="${t('modal.projectDescPlaceholder')}" required></textarea>
                 </div>
                 <div class="form-group">
-                    <label>版本</label>
-                    <input type="text" id="importProjectVersion" placeholder="例如: 1.0">
+                    <label>${t('modal.versionLabel')}</label>
+                    <input type="text" id="importProjectVersion" placeholder="${t('modal.versionPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>状态</label>
+                    <label>${t('modal.statusLabel')}</label>
                     <select id="importProjectStatus">
-                        <option value="active">激活</option>
-                        <option value="inactive">禁用</option>
-                        <option value="archived">归档</option>
+                        <option value="active">${t('modal.statusActive')}</option>
+                        <option value="inactive">${t('modal.statusInactive')}</option>
+                        <option value="archived">${t('modal.statusArchived')}</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>分类</label>
-                    <input type="text" id="importProjectCategory" placeholder="项目分类">
+                    <label>${t('modal.categoryLabel')}</label>
+                    <input type="text" id="importProjectCategory" placeholder="${t('modal.projectCategoryPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>标签（逗号分隔）</label>
-                    <input type="text" id="importProjectTags" placeholder="例如: 标签1,标签2,标签3">
+                    <label>${t('modal.tagsLabel')}</label>
+                    <input type="text" id="importProjectTags" placeholder="${t('modal.tagsPlaceholder')}">
                 </div>
                 <div class="form-group">
-                    <label>数据来源</label>
-                    <input type="text" id="importProjectSource" placeholder="数据来源">
+                    <label>${t('modal.sourceLabel')}</label>
+                    <input type="text" id="importProjectSource" placeholder="${t('modal.sourceLabel')}">
                 </div>
                 <div class="form-group">
-                    <label>来源URL</label>
+                    <label>${t('modal.sourceUrlShortLabel')}</label>
                     <input type="url" id="importProjectSourceUrl" placeholder="https://example.com">
                 </div>
                 <div class="form-group">
-                    <label>评估目的 <span style="color: red;">*</span></label>
-                    <textarea id="importProjectEvaluationPurpose" rows="2" placeholder="请输入项目的评估目的" required></textarea>
+                    <label>${t('modal.evaluationPurposeLabel')} <span style="color: red;">*</span></label>
+                    <textarea id="importProjectEvaluationPurpose" rows="2" placeholder="${t('modal.evaluationPurposePlaceholder')}" required></textarea>
                 </div>
                 <div class="form-group">
-                    <label>完成时间 <span style="color: red;">*</span></label>
+                    <label>${t('modal.deadlineLabel')} <span style="color: red;">*</span></label>
                     <input type="datetime-local" id="importProjectDeadline" required>
                     <small style="color: #666; display: block; margin-top: 4px;">
-                        请填写到具体几点（例如：2024-12-31 18:00）
+                        ${t('modal.deadlineHint')}
                     </small>
                 </div>
             </div>
 
             <div style="border-top: 1px solid #e0e0e0; margin: 16px 0; padding-top: 16px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">数据集命名配置</h4>
+                <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">${t('modal.datasetNamingConfig')}</h4>
                 <div class="form-group">
-                    <label>数据集名称前缀</label>
-                    <input type="text" id="importProjectDatasetPrefix" placeholder="默认为项目名称">
+                    <label>${t('modal.datasetPrefixLabel')}</label>
+                    <input type="text" id="importProjectDatasetPrefix" placeholder="${t('modal.datasetPrefixPlaceholder')}">
                     <small style="color: #666; display: block; margin-top: 4px;">
-                        数据集名称格式：{前缀}_{文件名}，如果不填写，将使用项目名称作为前缀
+                        ${t('modal.datasetPrefixHint')}
                     </small>
                 </div>
                 <div id="importProjectDatasetNames" style="margin-top: 12px; display: none;">
-                    <h5 style="margin: 0 0 8px 0; font-size: 13px; font-weight: bold;">数据集名称预览（可编辑）：</h5>
+                    <h5 style="margin: 0 0 8px 0; font-size: 13px; font-weight: bold;">${t('modal.datasetNamePreview')}</h5>
                     <div id="importProjectDatasetNamesList" style="max-height: 200px; overflow-y: auto; border: 1px solid #e0e0e0; padding: 8px; border-radius: 4px;"></div>
                 </div>
             </div>
 
             <div class="form-group">
                 <div id="importProjectProgress" style="display: none;">
-                    <p style="color: #666;">正在导入，请稍候...</p>
+                    <p style="color: #666;">${t('modal.importingWait')}</p>
                 </div>
                 <div id="importProjectResult" style="display: none;"></div>
             </div>
@@ -2511,10 +2511,10 @@ function showImportProjectForm() {
             if (selectedMode === 'existing') {
                 // 导入到现有项目：从下拉框获取项目名称
                 const selectedOption = existingProjectIdSelect.options[existingProjectIdSelect.selectedIndex];
-                prefix = selectedOption ? selectedOption.text : '项目名';
+                prefix = selectedOption ? selectedOption.text : t('modal.projectNameFallback');
             } else {
                 // 创建新项目：从输入框获取
-                prefix = projectNameInput.value.trim() || '项目名';
+                prefix = projectNameInput.value.trim() || t('modal.projectNameFallback');
             }
         }
 
@@ -2531,7 +2531,7 @@ function showImportProjectForm() {
                         data-filename="${escapeHtml(file.name)}"
                         value="${escapeHtml(defaultName)}"
                         style="flex: 1;"
-                        placeholder="数据集名称"
+                        placeholder="${t('modal.datasetNameInputPlaceholder')}"
                     >
                 </div>
             `;
@@ -2541,7 +2541,7 @@ function showImportProjectForm() {
     async function loadProjectsForSelect() {
         try {
             const projects = await apiGet('/projects?limit=1000');
-            existingProjectIdSelect.innerHTML = '<option value="">请选择项目...</option>' +
+            existingProjectIdSelect.innerHTML = '<option value="">' + t('modal.selectProjectPlaceholder') + '</option>' +
                 projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
         } catch (error) {
             console.error('加载项目列表失败:', error);
@@ -2554,14 +2554,14 @@ async function handleImportProject() {
     const files = Array.from(fileInput.files);
 
     if (files.length === 0) {
-        showError('请至少选择一个文件');
+        showError(t('modal.selectAtLeastOneFile'));
         return;
     }
 
     // 验证文件格式
     for (const file of files) {
         if (!file.name.endsWith('.jsonl')) {
-            showError(`文件 ${file.name} 不是.jsonl格式`);
+            showError(t('modal.fileNotJsonl', { name: file.name }));
             return;
         }
     }
@@ -2573,14 +2573,14 @@ async function handleImportProject() {
         : null;
 
     if (importMode === 'existing' && !projectId) {
-        showError('请选择要导入的项目');
+        showError(t('modal.selectProjectToImport'));
         return;
     }
 
     if (importMode === 'new') {
         const projectName = document.getElementById('importProjectName').value.trim();
         if (!projectName) {
-            showError('项目名称不能为空');
+            showError(t('modal.projectNameRequired'));
             return;
         }
     }
@@ -2600,15 +2600,15 @@ async function handleImportProject() {
     // 如果是创建新项目，验证必填字段
     if (importMode === 'new') {
         if (!projectDescription) {
-            showError('任务描述不能为空');
+            showError(t('modal.taskDescRequired'));
             return;
         }
         if (!projectEvaluationPurpose) {
-            showError('评估目的不能为空');
+            showError(t('modal.evaluationPurposeRequired'));
             return;
         }
         if (!projectDeadline) {
-            showError('要求完成时间不能为空');
+            showError(t('modal.deadlineRequired'));
             return;
         }
     }
@@ -2673,13 +2673,13 @@ async function handleImportProject() {
         progressDiv.style.display = 'none';
         resultDiv.style.display = 'block';
 
-        const projectAction = result.created ? '创建' : '更新';
-        const successMsg = `导入完成！${projectAction}项目 "${result.project_name}"，成功导入 ${result.successful_files}/${result.total_files} 个文件，共 ${result.total_imported} 条QA对，失败 ${result.total_failed} 条`;
+        const projectAction = result.created ? t('modal.actionCreated') : t('modal.actionUpdated');
+        const successMsg = t('modal.importProjectSuccess', { action: projectAction, project: result.project_name, success: result.successful_files, total: result.total_files, imported: result.total_imported, failed: result.total_failed });
 
         let resultHtml = `<p style="color: #2e7d32; font-weight: bold;">${successMsg}</p>`;
 
         if (result.file_results && result.file_results.length > 0) {
-            resultHtml += '<details style="margin-top: 12px;"><summary style="cursor: pointer; font-weight: bold;">文件导入详情</summary>';
+            resultHtml += '<details style="margin-top: 12px;"><summary style="cursor: pointer; font-weight: bold;">' + t('modal.fileImportDetails') + '</summary>';
             resultHtml += '<div style="margin-top: 8px; max-height: 300px; overflow-y: auto;">';
             resultHtml += result.file_results.map(r => {
                 if (r.success) {
@@ -2697,7 +2697,7 @@ async function handleImportProject() {
         }
 
         if (result.errors && result.errors.length > 0) {
-            resultHtml += `<details style="margin-top: 12px;"><summary style="cursor: pointer; color: #d32f2f; font-weight: bold;">错误详情 (显示前${Math.min(result.errors.length, 10)}个)</summary>`;
+            resultHtml += `<details style="margin-top: 12px;"><summary style="cursor: pointer; color: #d32f2f; font-weight: bold;">${t('modal.errorDetails', { count: Math.min(result.errors.length, 10) })}</summary>`;
             resultHtml += `<ul style="margin-top: 8px; padding-left: 20px; max-height: 200px; overflow-y: auto;">`;
             resultHtml += result.errors.slice(0, 10).map(err => `<li style="color: #d32f2f; margin: 4px 0;">${escapeHtml(err)}</li>`).join('');
             resultHtml += '</ul></details>';
@@ -2733,6 +2733,6 @@ async function handleImportProject() {
                 window.location.href = `/auth?redirect=${redirectUrl}`;
             }
         }
-        showError('导入失败: ' + (error.message || '未知错误'));
+        showError(t('modal.importFailed') + ': ' + (error.message || '未知错误'));
     }
 }

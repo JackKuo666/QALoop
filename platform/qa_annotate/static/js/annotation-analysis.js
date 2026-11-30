@@ -179,7 +179,7 @@ window.AnnotationAnalysis = {
             new Chart(canvas, {
                 type: 'bar',
                 data: {
-                    labels: labels.map(l => l + t('config.scoreUnit') || '分'),
+                    labels: labels.map(l => `${l} ${t('config.scoreUnit')}`),
                     datasets: [{
                         label: t('common.count') || '数量',
                         data: data,

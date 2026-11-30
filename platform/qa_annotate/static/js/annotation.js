@@ -253,7 +253,7 @@ function renderQAList(qaPairs, append = false) {
 
     if (!qaPairs || qaPairs.length === 0) {
         if (!append) {
-            listContainer.innerHTML = '<li class="qa-list-empty">暂无QA对</li>';
+            listContainer.innerHTML = `<li class="qa-list-empty">${t('annotation.noQAPairs')}</li>`;
         }
         return;
     }
@@ -277,8 +277,8 @@ function renderQAList(qaPairs, append = false) {
         // 检查是否已标注（使用辅助函数，考虑必填配置）
         const isAnnotated = isItemAnnotated(qa.id);
         const status = isAnnotated ?
-            '<span class="status-badge active">已标注</span>' :
-            '<span class="status-badge inactive">未标注</span>';
+            `<span class="status-badge active">${t('annotation.annotated')}</span>` :
+            `<span class="status-badge inactive">${t('annotation.unannotated')}</span>`;
 
         // 截断问题文本，显示更多内容（根据侧边栏宽度调整）
         const questionText = qa.question.length > 120 ?
@@ -307,7 +307,7 @@ function renderQAList(qaPairs, append = false) {
 
     // 如果还有更多数据，添加加载指示器
     if (loadedQACount < totalQACount || totalQACount === 0) {
-        const loadingHtml = '<li class="qa-list-loading" id="qaListLoading">加载中...</li>';
+        const loadingHtml = `<li class="qa-list-loading" id="qaListLoading">${t('common.loading')}</li>`;
         listContainer.insertAdjacentHTML('beforeend', loadingHtml);
     }
 }
@@ -378,8 +378,8 @@ function updateQAListItemStatus(itemId) {
                 // 检查是否已标注（使用辅助函数，考虑必填配置）
                 const isAnnotated = isItemAnnotated(qa.id);
                 const status = isAnnotated ?
-                    '<span class="status-badge active">已标注</span>' :
-                    '<span class="status-badge inactive">未标注</span>';
+                    `<span class="status-badge active">${t('annotation.annotated')}</span>` :
+                    `<span class="status-badge inactive">${t('annotation.unannotated')}</span>`;
 
                 // 更新状态
                 const statusDiv = item.querySelector('.qa-list-item-status');
@@ -487,13 +487,13 @@ function renderAnnotationForm(qaPair) {
     const annotationFormPanel = document.getElementById('annotationFormPanel');
 
     if (!qaPair) {
-        qaDisplay.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">未找到QA对</div></div>';
+        qaDisplay.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">${t('annotation.qaPairNotFound')}</div></div>`;
         annotationFormPanel.style.display = 'none';
         return;
     }
 
     if (annotationConfigs.length === 0) {
-        qaDisplay.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚙️</div><div class="empty-state-text">该数据集暂无标注配置，请联系管理员</div></div>';
+        qaDisplay.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚙️</div><div class="empty-state-text">${t('annotation.noAnnotationConfigs')}</div></div>`;
         annotationFormPanel.style.display = 'none';
         return;
     }
@@ -513,25 +513,25 @@ function renderAnnotationForm(qaPair) {
     qaDisplay.innerHTML = `
         <div class="qa-card">
             <div class="qa-card-header">
-                <h3>QA对 #${qaPair.id}</h3>
+                <h3>${t('annotation.qaPairNumber', { id: qaPair.id })}</h3>
                 <div class="qa-card-navigation">
-                    <button type="button" class="btn btn-info btn-compact" onclick="loadPreviousQAPair()">上一条</button>
-                    <button type="button" class="btn btn-info btn-compact" onclick="loadNextQAPair()">研究领域和该问题不匹配，建议转给其它专家</button>
+                    <button type="button" class="btn btn-info btn-compact" onclick="loadPreviousQAPair()">${t('annotation.previous')}</button>
+                    <button type="button" class="btn btn-info btn-compact" onclick="loadNextQAPair()">${t('annotation.notMatchExpert')}</button>
                 </div>
             </div>
             <div class="qa-card-body">
                 <div class="qa-item">
-                    <div class="qa-label">问题</div>
+                    <div class="qa-label">${t('annotation.question')}</div>
                     <div class="qa-text">${escapeHtml(qaPair.question)}</div>
                 </div>
                 <div class="qa-item">
-                    <div class="qa-label">答案</div>
+                    <div class="qa-label">${t('annotation.answer')}</div>
                     <div class="qa-text">${escapeHtml(qaPair.answer)}</div>
                 </div>
                 ${extraFieldsHtml}
                 <div class="qa-card-navigation-bottom">
-                    <button type="button" class="btn btn-info btn-compact" onclick="loadPreviousQAPair()">上一条</button>
-                    <button type="button" class="btn btn-info btn-compact" onclick="loadNextQAPair()">下一条</button>
+                    <button type="button" class="btn btn-info btn-compact" onclick="loadPreviousQAPair()">${t('annotation.previous')}</button>
+                    <button type="button" class="btn btn-info btn-compact" onclick="loadNextQAPair()">${t('annotation.next')}</button>
                 </div>
             </div>
         </div>
@@ -543,13 +543,13 @@ function renderAnnotationForm(qaPair) {
         <form class="annotation-form" id="annotationForm" onsubmit="submitAnnotation(event)">
             ${annotationForms}
             <div class="annotation-actions">
-                <button type="button" class="btn btn-secondary" onclick="clearAnnotationForm()">清空</button>
-                <button type="submit" class="btn btn-primary">保存标注</button>
+                <button type="button" class="btn btn-secondary" onclick="clearAnnotationForm()">${t('annotation.clear')}</button>
+                <button type="submit" class="btn btn-primary">${t('annotation.saveAnnotation')}</button>
             </div>
         </form>
         <div class="annotation-navigation">
-            <button type="button" class="btn btn-info btn-compact" onclick="loadPreviousQAPair()">上一条</button>
-            <button type="button" class="btn btn-info btn-compact" onclick="loadNextQAPair()">下一条</button>
+            <button type="button" class="btn btn-info btn-compact" onclick="loadPreviousQAPair()">${t('annotation.previous')}</button>
+            <button type="button" class="btn btn-info btn-compact" onclick="loadNextQAPair()">${t('annotation.next')}</button>
         </div>
     `;
     annotationFormPanel.style.display = 'flex';
@@ -626,7 +626,7 @@ function renderAnnotationField(config, existingResult = null) {
             inputHtml = renderBinaryField(config, fieldId, existingValue);
             break;
         default:
-            inputHtml = `<div class="annotation-input">未知的标注类型: ${config.annotation_type}</div>`;
+            inputHtml = `<div class="annotation-input">${t('annotation.unknownAnnotationType', { type: config.annotation_type })}</div>`;
     }
 
     // 如果配置启用了 show_reason，添加理由输入框
@@ -635,10 +635,10 @@ function renderAnnotationField(config, existingResult = null) {
         const existingReason = existingResult?.notes || '';
         reasonHtml = `
             <div style="margin-top: 8px;">
-                <label style="display: block; font-size: 0.85em; color: #666; margin-bottom: 4px; font-weight: normal;">标注理由（可选）</label>
+                <label style="display: block; font-size: 0.85em; color: #666; margin-bottom: 4px; font-weight: normal;">${t('annotation.reasonOptional')}</label>
                 <textarea id="${fieldId}_reason"
                           class="annotation-input"
-                          placeholder="请说明标注的理由或依据">${escapeHtml(existingReason)}</textarea>
+                          placeholder="${t('annotation.reasonPlaceholder')}">${escapeHtml(existingReason)}</textarea>
             </div>
         `;
     }
@@ -649,7 +649,7 @@ function renderAnnotationField(config, existingResult = null) {
         const existingConfidence = existingResult?.confidence !== undefined && existingResult?.confidence !== null ? existingResult.confidence : '';
         confidenceHtml = `
             <div style="margin-top: 8px;">
-                <label style="display: block; font-size: 0.85em; color: #666; margin-bottom: 4px; font-weight: normal;">置信度（0-1）</label>
+                <label style="display: block; font-size: 0.85em; color: #666; margin-bottom: 4px; font-weight: normal;">${t('annotation.confidenceLabel')}</label>
                 <input type="number"
                        id="${fieldId}_confidence"
                        class="annotation-input"
@@ -694,7 +694,7 @@ function renderScoreField(config, fieldId, existingValue) {
                    step="${step}"
                    value="${currentValue}"
                    required="${config.required}">
-            <span class="score-range">范围: ${min} - ${max}</span>
+            <span class="score-range">${t('annotation.rangeLabel', { min, max })}</span>
         </div>
     `;
 }
@@ -776,8 +776,8 @@ function renderMultiChoiceField(config, fieldId, existingValue) {
 
 function renderBinaryField(config, fieldId, existingValue) {
     const binaryConfig = config.config;
-    const trueLabel = binaryConfig.true_label || '是';
-    const falseLabel = binaryConfig.false_label || '否';
+    const trueLabel = binaryConfig.true_label || t('common.yes');
+    const falseLabel = binaryConfig.false_label || t('common.no');
     const currentValue = existingValue?.binary?.value;
 
     let checkedTrue = '';
@@ -1007,7 +1007,7 @@ async function loadNextUnannotatedQAPair() {
 
 async function loadPreviousQAPair() {
     if (!currentQAPair || !currentDatasetId) {
-        showError('请先选择QA对');
+        showError(t('error.selectQAPairFirst'));
         return;
     }
 
@@ -1016,7 +1016,7 @@ async function loadPreviousQAPair() {
         const currentIndex = qaPairsList.findIndex(qa => qa.id === currentQAPair.id);
 
         if (currentIndex === -1) {
-            showError('未找到当前QA对');
+            showError(t('annotation.notFoundCurrent'));
             return;
         }
 
@@ -1025,7 +1025,7 @@ async function loadPreviousQAPair() {
             const previousQAPair = qaPairsList[currentIndex - 1];
             await loadQAPair(previousQAPair.id);
         } else {
-            showSuccess('已经是第一条数据了');
+            showSuccess(t('annotation.firstItem'));
         }
     } catch (error) {
         console.error('加载上一条QA对失败:', error);
@@ -1037,7 +1037,7 @@ async function loadPreviousQAPair() {
 
 async function loadNextQAPair() {
     if (!currentQAPair || !currentDatasetId) {
-        showError('请先选择QA对');
+        showError(t('error.selectQAPairFirst'));
         return;
     }
 
@@ -1046,7 +1046,7 @@ async function loadNextQAPair() {
         const currentIndex = qaPairsList.findIndex(qa => qa.id === currentQAPair.id);
 
         if (currentIndex === -1) {
-            showError('未找到当前QA对');
+            showError(t('annotation.notFoundCurrent'));
             return;
         }
 
@@ -1064,10 +1064,10 @@ async function loadNextQAPair() {
                     const nextQAPair = qaPairsList[newCurrentIndex + 1];
                     await loadQAPair(nextQAPair.id);
                 } else {
-                    showSuccess('已经是最后一条数据了');
+                    showSuccess(t('annotation.lastItem'));
                 }
             } else {
-                showSuccess('已经是最后一条数据了');
+                showSuccess(t('annotation.lastItem'));
             }
         }
     } catch (error) {
@@ -1079,7 +1079,7 @@ async function loadNextQAPair() {
 // ==================== 清空标注表单 ====================
 
 function clearAnnotationForm() {
-    if (confirm('确定要清空当前标注吗？')) {
+    if (confirm(t('annotation.confirmClear'))) {
         const form = document.getElementById('annotationForm');
         if (form) {
             form.reset();
@@ -1096,7 +1096,7 @@ function clearAnnotationContent() {
     annotationFormPanel.style.display = 'none';
 
     const listContainer = document.getElementById('qaListBody');
-    listContainer.innerHTML = '<li class="qa-list-empty">加载中...</li>';
+    listContainer.innerHTML = `<li class="qa-list-empty">${t('common.loading')}</li>`;
 
     const progressInfo = document.getElementById('progressInfo');
     progressInfo.style.display = 'none';
@@ -1223,7 +1223,7 @@ function showLoadingIndicator(show) {
             loadingItem = document.createElement('li');
             loadingItem.className = 'qa-list-loading';
             loadingItem.id = 'qaListLoading';
-            loadingItem.textContent = '加载中...';
+            loadingItem.textContent = t('common.loading');
             listContainer.appendChild(loadingItem);
         }
     } else {

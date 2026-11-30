@@ -684,6 +684,7 @@
       "llmBaseUrl": "Base URL",
       "llmModelName": "Model Name",
       "llmApiKeyPlaceholder": "Set via LLM_API_KEY environment variable",
+      "llmApiKeyKeepHint": "Leave blank to keep the current key",
       "llmBaseUrlPlaceholder": "https://api.example.com/v1",
       "llmModelNamePlaceholder": "gpt-5.1",
       "llmConfigValue": "Current Value:",

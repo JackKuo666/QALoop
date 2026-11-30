@@ -18,6 +18,21 @@
         model_name: null
     };
 
+    // LLM 配置的默认值（配置项不存在时用于展示）
+    const LLM_DEFAULTS = {
+        base_url: 'https://api.example.com/v1',
+        model_name: 'gpt-5.1',
+    };
+
+    // Base URL 展示时只保留前几个字符，其余用 * 代替（编辑时仍显示完整值）
+    const BASE_URL_VISIBLE_CHARS = 12;
+    function maskBaseUrl(value) {
+        if (!value || value.length <= BASE_URL_VISIBLE_CHARS) {
+            return value || '';
+        }
+        return value.substring(0, BASE_URL_VISIBLE_CHARS) + '****';
+    }
+
     // 系统配置管理模块
     const SystemConfigManagement = {
         init: function(containerElement) {
@@ -195,11 +210,6 @@
 
         // ==================== LLM 配置管理 ====================
 
-        const LLM_DEFAULTS = {
-            base_url: 'https://api.example.com/v1',
-            model_name: 'gpt-5.1',
-        };
-
         loadLlmSettings: async function() {
             const keys = [
                 { field: 'api_key', key: 'llm_api_key', displayId: 'llmApiKeyDisplay' },
@@ -230,11 +240,11 @@
             if (!value) {
                 valueDisplay.innerHTML = `<span class="value-text" style="color: #999;">${t('system.llmConfigNotSet')}</span>`;
             } else if (field === 'api_key') {
-                // API Key 脱敏显示
-                const masked = value.length > 8
-                    ? value.substring(0, 4) + '****' + value.substring(value.length - 4)
-                    : '****';
-                valueDisplay.innerHTML = `<span class="value-text">${escapeHtml(masked)}</span>`;
+                // 接口返回的 API Key 已在服务端脱敏，这里原样展示
+                valueDisplay.innerHTML = `<span class="value-text">${escapeHtml(value)}</span>`;
+            } else if (field === 'base_url') {
+                // Base URL 展示时脱敏，编辑时显示完整值
+                valueDisplay.innerHTML = `<span class="value-text">${escapeHtml(maskBaseUrl(value))}</span>`;
             } else {
                 valueDisplay.innerHTML = `<span class="value-text">${escapeHtml(value)}</span>`;
             }
@@ -245,12 +255,13 @@
             const content = `
                 <form id="editLlmConfigForm">
                     <div class="form-group">
-                        <label>${t('system.llmApiKey')} *</label>
+                        <label>${t('system.llmApiKey')}</label>
                         <input type="password" id="llmApiKeyInput" class="form-control"
                             placeholder="${t('system.llmApiKeyPlaceholder')}"
-                            value="${llmConfig.api_key ? escapeHtml(llmConfig.api_key) : ''}">
+                            autocomplete="new-password"
+                            value="">
                         <small style="color: #666; display: block; margin-top: 4px;">
-                            ${llmConfig.api_key ? t('system.llmConfigValue') + ' ' + (llmConfig.api_key.length > 8 ? llmConfig.api_key.substring(0, 4) + '****' + llmConfig.api_key.substring(llmConfig.api_key.length - 4) : '****') : ''}
+                            ${llmConfig.api_key ? t('system.llmConfigValue') + ' ' + escapeHtml(llmConfig.api_key) + ' · ' : ''}${t('system.llmApiKeyKeepHint')}
                         </small>
                     </div>
                     <div class="form-group">

@@ -78,6 +78,22 @@ async def import_dataset_from_file(
     dataset_info = {}
     qa_start_index = 0
 
+    # 第一行若为数据集元数据（{"__type__": "dataset", ...}），无论是否提供参数都跳过，
+    # 避免被当作 QA 对导入而计为失败
+    file_meta = {}
+    try:
+        first_line_data = json.loads(lines[0].strip())
+        if (
+            isinstance(first_line_data, dict)
+            and first_line_data.get("__type__") == "dataset"
+        ):
+            file_meta = first_line_data.copy()
+            file_meta.pop("__type__", None)
+            qa_start_index = 1
+    except (json.JSONDecodeError, AttributeError):
+        # 第一行不是数据集元数据，所有行都是QA对
+        pass
+
     # 如果提供了参数中的元数据，优先使用参数数据
     if dataset_name:
         dataset_info["name"] = dataset_name
@@ -98,20 +114,8 @@ async def import_dataset_from_file(
         if dataset_source_url:
             dataset_info["source_url"] = dataset_source_url
     else:
-        # 如果没有提供参数元数据，检查第一行是否是数据集元数据
-        try:
-            first_line_data = json.loads(lines[0].strip())
-            if (
-                isinstance(first_line_data, dict)
-                and first_line_data.get("__type__") == "dataset"
-            ):
-                dataset_info = first_line_data.copy()
-                # 移除类型标记
-                dataset_info.pop("__type__", None)
-                qa_start_index = 1
-        except (json.JSONDecodeError, AttributeError):
-            # 第一行不是数据集元数据，所有行都是QA对
-            pass
+        # 如果没有提供参数元数据，使用文件第一行的数据集元数据
+        dataset_info = file_meta
 
     # 如果没有数据集信息，使用文件名作为数据集名称
     if "name" not in dataset_info or not dataset_info.get("name"):

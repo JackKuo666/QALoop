@@ -328,7 +328,7 @@ This project is licensed under the MIT License.
 ## Contact
 
 For questions or suggestions, contact:
-- Email: [huangbc@zhejianglab.org]
+- Email: [maintainers@example.com]
 - Maintainer: [BC Huang]
 
 ## Changelog

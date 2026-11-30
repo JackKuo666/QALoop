@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "wangchen", email = "wangchen@zhejianglab.org" }
+    { name = "QALoop Contributors", email = "contributors@example.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [

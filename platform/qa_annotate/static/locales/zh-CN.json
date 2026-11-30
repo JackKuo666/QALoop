@@ -72,7 +72,7 @@
       "login": "登录",
       "register": "注册",
       "scoreUnit": "分",
-      "organizations": "崖州湾实验室, 之江实验室",
+      "organizations": "示例机构 1, 示例机构 2",
       "pleaseFillRequiredFields": "请填写所有必填字段",
       "deleteConfirmMessage": "确定要删除这个问题吗？此操作不可恢复。",
       "startAnnotate": "开始标注",
@@ -814,8 +814,8 @@
       "registerTitle": "注册",
       "loginSuccess": "登录成功！欢迎，{{username}}",
       "registerSuccess": "注册成功！用户名：{{username}}",
-      "orgYazhouwan": "崖州湾实验室",
-      "orgZhejiang": "之江实验室"
+      "orgDemo1": "示例机构 1",
+      "orgDemo2": "示例机构 2"
     },
     "modal": {
       "exportTitle": "导出项目所有标注",

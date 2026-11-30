@@ -299,10 +299,10 @@ class EmbeddingDeduper:
 # =============================================================================
 
 PROTECTED_NAMES = [
-    "之江实验室",
-    "崖州湾国家实验室",
-    "Zhejiang Lab",
-    "Yazhouwan National Laboratory",
+    "示例机构 1",
+    "示例机构 2",
+    "Demo Institution 1",
+    "Demo Institution 2",
 ]
 
 

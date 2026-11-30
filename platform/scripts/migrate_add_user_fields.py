@@ -2,7 +2,7 @@
 """数据库迁移脚本 - 为用户表添加单位、团队、物种字段
 
 确保用户表包含以下新字段：
-1. organization (VARCHAR) - 单位（崖州湾实验室、之江实验室）
+1. organization (VARCHAR) - 单位（示例机构 1、示例机构 2）
 2. team (VARCHAR) - 团队
 3. species (VARCHAR) - 物种
 

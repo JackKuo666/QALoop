@@ -2,7 +2,7 @@ import openai
 
 class ProxyCaller(object):
     '''
-    source = 'internal' 即使用之江内部部署的模型。
+    source = 'internal' 即使用内部部署的模型。
     参考 https://qwen.readthedocs.io/zh-cn/latest/deployment/sglang.html
     '''
     def __init__(self, source, url, api_key, model=None):

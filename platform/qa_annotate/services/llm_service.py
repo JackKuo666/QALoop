@@ -1,12 +1,10 @@
 """LLM 服务模块 - 封装 LLM API 调用逻辑"""
 
-from typing import Any
-
-import httpx
 from sqlalchemy.orm import Session
 
 from qa_annotate.config import settings
 from qa_annotate.database.crud import SystemConfigCRUD
+from qa_annotate.services.llm_client import chat_completion, parse_extra_params
 
 LLM_CONFIG_KEYS = {
     "api_key": "llm_api_key",
@@ -54,43 +52,17 @@ async def call_llm_chat(
         str: LLM 返回的文本内容
 
     Raises:
-        httpx.HTTPStatusError: API 返回非 2xx 状态码
-        httpx.TimeoutException: 请求超时
+        RuntimeError: 请求超时、网络失败、API 返回错误状态码，或模型返回空内容
     """
-    url = f"{base_url.rstrip('/')}/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    payload: dict[str, Any] = {
-        "model": model_name,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_message},
-        ],
-        "max_tokens": 4096,
-    }
-
-    async with httpx.AsyncClient(timeout=180.0) as client:
-        try:
-            response = await client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-        except httpx.TimeoutException as e:
-            raise RuntimeError(f"请求超时（180秒）：{e}") from e
-        except httpx.HTTPStatusError as e:
-            detail = ""
-            try:
-                detail = e.response.text
-            except Exception:
-                pass
-            raise RuntimeError(
-                f"HTTP {e.response.status_code}: {detail}"
-            ) from e
-        except httpx.RequestError as e:
-            raise RuntimeError(f"网络请求失败：{e}") from e
-
-        data = response.json()
-        return data["choices"][0]["message"]["content"]
+    return await chat_completion(
+        api_key=api_key,
+        base_url=base_url,
+        model_name=model_name,
+        system_prompt=system_prompt,
+        user_message=user_message,
+        max_output_tokens=settings.LLM_MAX_OUTPUT_TOKENS,
+        extra_params=parse_extra_params(settings.LLM_EXTRA_PARAMS),
+    )
 
 
 def _format_stats_section(stats: dict) -> str:

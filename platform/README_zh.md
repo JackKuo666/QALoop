@@ -93,6 +93,8 @@ git add seed/demo.sql && git commit -m "Update demo seed" && git push space main
 | `ENVIRONMENT` | `production` | 新注册用户需管理员启用 |
 | `LLM_BASE_URL` | `https://api.example.com/v1` | LLM API Base URL（OpenAI 兼容） |
 | `LLM_MODEL_NAME` | `gpt-5.1` | LLM 模型名称 |
+| `LLM_MAX_OUTPUT_TOKENS` | `4096` | 单次请求的输出上限（推理模型的上限包含推理 token，回复为空时请调大） |
+| `LLM_EXTRA_PARAMS` | *(空)* | 可选的额外请求参数（JSON 对象），如 `{"reasoning_effort": "low"}` |
 
 6. **LLM 分析（可选）**：在 Space **Settings → Repository secrets** 中设置：
 
@@ -104,6 +106,13 @@ git add seed/demo.sql && git commit -m "Update demo seed" && git push space main
 同步到系统配置，并覆盖数据库中已有的对应值。因此在 Space 中设置这三个 LLM
 变量并等待重启后即可直接使用，无需再进入管理后台单独配置。未设置环境变量时，
 则保留现有的系统配置。
+
+**切换模型。** 修改 `LLM_MODEL_NAME`（必要时同时修改 `LLM_BASE_URL`）并重启即可，
+无需改代码。默认请求只包含 `model`、`messages` 和输出上限，可适用于多种模型。
+不同服务商的要求并不一致（例如较新的推理模型会拒绝 `temperature`，部分网关只接受
+`max_tokens` 而不接受 `max_completion_tokens`），客户端会针对被拒绝的参数自动调整并
+重试：互换输出上限的参数名，或丢弃被拒绝的可选参数，并在重启前记住该模型的调整结果。
+服务商可能下线旧模型，若当前模型被移除，请把 `LLM_MODEL_NAME` 改为受支持的模型。
 
 Demo 已预填 Base URL 与模型名，对应 OpenAI 兼容调用：
 

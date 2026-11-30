@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     LLM_API_KEY: Optional[str] = None
     LLM_BASE_URL: str = "https://api.example.com/v1"
     LLM_MODEL_NAME: str = "gpt-5.1"
+    # 输出上限（推理模型的上限包含推理 token，必要时调大）
+    LLM_MAX_OUTPUT_TOKENS: int = 4096
+    # 额外请求参数（JSON 对象），如 {"reasoning_effort": "low"}；默认不发送任何可选参数
+    LLM_EXTRA_PARAMS: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

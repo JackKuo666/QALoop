@@ -93,6 +93,8 @@ Currently in `production` mode: new users can self-register, but must be **manua
 | `ENVIRONMENT` | `production` | New registrations require admin enablement |
 | `LLM_BASE_URL` | `https://api.example.com/v1` | LLM API Base URL (OpenAI-compatible) |
 | `LLM_MODEL_NAME` | `gpt-5.1` | LLM model name |
+| `LLM_MAX_OUTPUT_TOKENS` | `4096` | Output limit per request (reasoning models count reasoning tokens too; raise it if replies come back empty) |
+| `LLM_EXTRA_PARAMS` | *(empty)* | Optional extra request parameters as a JSON object, e.g. `{"reasoning_effort": "low"}` |
 
 6. **LLM Analysis (optional)**: Set in Space **Settings → Repository secrets**:
 
@@ -106,6 +108,16 @@ Those environment values take precedence over values already stored in the
 database, so setting all three LLM variables and letting the Space restart is
 enough—no separate configuration in the admin UI is required. If an
 environment variable is unset, the existing system configuration is preserved.
+
+**Switching models.** Set `LLM_MODEL_NAME` (and, if needed, `LLM_BASE_URL`) and
+restart; no code change is required. By default the request contains only
+`model`, `messages` and an output limit, so it works across models. Because
+providers differ (for example, newer reasoning models reject `temperature`, and
+some endpoints only accept `max_tokens` instead of `max_completion_tokens`),
+the client automatically retries once per rejected parameter: it swaps the
+output-limit parameter name or drops the rejected optional parameter, and
+remembers the result for that model until restart. Providers can retire models;
+if the configured model is removed, point `LLM_MODEL_NAME` to a supported one.
 
 Demo pre-fills Base URL and model name for OpenAI-compatible calls:
 

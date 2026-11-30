@@ -617,7 +617,11 @@
                     const datasetsInfo = stats.datasets.length > 0
                         ? t('config.datasetsInfo', { datasets: stats.datasets.map(d => d.name).join(', ') })
                         : '';
-                    const message = `${t('config.configExists', {count: stats.count, datasetCount: stats.dataset_count})}\n${datasetsInfo}\n\n${t('config.clearResultsHint').trim()}`;
+                    // 没有直接关联的数据集时（配置通过项目关联），不显示“关联 0 个数据集”
+                    const head = stats.dataset_count > 0
+                        ? t('config.configExists', {count: stats.count, datasetCount: stats.dataset_count})
+                        : t('config.cannotEditWithResults');
+                    const message = [head, datasetsInfo, t('config.clearResultsHint').trim()].filter(Boolean).join('\n');
                     showError(message);
                     return;
                 }
@@ -651,7 +655,14 @@
                 const datasetsInfo = stats.datasets.length > 0
                     ? t('config.datasetsInfo', { datasets: stats.datasets.map(d => d.name).join(', ') }) + '\n'
                     : '';
-                const message = `${t('config.clearResultsConfirm')}\n\n${t('config.resultsCount', { count: stats.count })}\n${t('config.datasetCount', { datasetCount: stats.dataset_count })}\n${datasetsInfo}${t('config.operationUnrecoverable').trim()}`;
+                const message = [
+                    t('config.clearResultsConfirm'),
+                    '',
+                    t('config.resultsCount', { count: stats.count }),
+                    stats.dataset_count > 0 ? t('config.datasetCount', { datasetCount: stats.dataset_count }) : '',
+                    datasetsInfo.trim(),
+                    t('config.operationUnrecoverable').trim()
+                ].filter((line, i) => i === 1 || line).join('\n');
 
                 if (!confirm(message)) {
                     return;
@@ -681,7 +692,10 @@
                     const datasetsInfo = stats.datasets.length > 0
                         ? t('config.datasetsInfo', { datasets: stats.datasets.map(d => d.name).join(', ') })
                         : '';
-                    const message = `${t('config.configCantDelete', {count: stats.count, datasetCount: stats.dataset_count})}\n${datasetsInfo}\n\n${t('config.clearResultsHint').trim()}`;
+                    const head = stats.dataset_count > 0
+                        ? t('config.configCantDelete', {count: stats.count, datasetCount: stats.dataset_count})
+                        : t('config.cannotDeleteWithResults');
+                    const message = [head, datasetsInfo, t('config.clearResultsHint').trim()].filter(Boolean).join('\n');
                     showError(message);
                     return;
                 }

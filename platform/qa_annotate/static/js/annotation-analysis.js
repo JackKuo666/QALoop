@@ -434,21 +434,37 @@ window.AnnotationAnalysis = {
      * 提取关键词（简单的词频统计）
      */
     extractKeywords: function(notes) {
-        const wordCount = {};
-        const stopWords = ['的', '了', '是', '在', '有', '和', '与', '或', '等', '很', '也', '都', '这', '那'];
+        // 英文停用词（小写比较）；中文停用词
+        const EN_STOP = new Set((
+            'a an the and or but if then else of to in on at by for with from as is are was were be been being ' +
+            'it its this that these those there here which who whom whose what when where why how not no nor so than too very ' +
+            'can could should would will may might must do does did done have has had having we you they he she i our your their ' +
+            'also just only more most less such into over under about above below between both each few other some any all ' +
+            'answer answers question questions note notes annotator item items suggest suggested suggests consider considered ' +
+            'however although while because since therefore thus still even'
+        ).split(/\s+/));
+        const ZH_STOP = new Set(['的', '了', '是', '在', '有', '和', '与', '或', '等', '很', '也', '都', '这', '那', '可以', '不', '一个']);
 
-        notes.forEach(note => {
-            // 简单的分词（按空格和常见标点）
-            const words = note.split(/[\s，。！？、；：""''（）]+/);
-            words.forEach(word => {
-                if (word.length >= 2 && !stopWords.includes(word)) {
-                    wordCount[word] = (wordCount[word] || 0) + 1;
-                }
-            });
+        // 文档频率：同一条备注里重复出现只计一次
+        const docFreq = {};
+        (notes || []).forEach(note => {
+            const seen = new Set();
+            String(note).toLowerCase()
+                .split(/[\s,.;:!?()\[\]"'“”‘’，。！？、；：（）【】—\-\/]+/)
+                .forEach(tok => {
+                    if (!tok) return;
+                    if (/^[a-z0-9_+]+$/.test(tok)) {
+                        if (tok.length < 3 || EN_STOP.has(tok) || /^\d+$/.test(tok)) return;
+                    } else if (tok.length < 2 || ZH_STOP.has(tok)) {
+                        return;
+                    }
+                    seen.add(tok);
+                });
+            seen.forEach(tok => { docFreq[tok] = (docFreq[tok] || 0) + 1; });
         });
 
         // 排序并取前5个
-        return Object.entries(wordCount)
+        return Object.entries(docFreq)
             .sort((a, b) => b[1] - a[1])
             .slice(0, 5)
             .map(([word, count]) => ({ word, count }));
@@ -598,12 +614,64 @@ window.AnnotationAnalysis = {
     },
 
     /**
+     * 将 Markdown 管道表格（| a | b | + |---|---|）转换为 HTML <table>，其余行原样保留
+     * 输入应为已转义的文本
+     */
+    convertMarkdownTables: function(escapedMd) {
+        const isSeparator = function(line) {
+            return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(line);
+        };
+        const splitRow = function(line) {
+            let s = line.trim();
+            if (s.startsWith('|')) s = s.slice(1);
+            if (s.endsWith('|')) s = s.slice(0, -1);
+            return s.split('|').map(function(c) { return c.trim(); });
+        };
+        const lines = escapedMd.split('\n');
+        const out = [];
+        let i = 0;
+        while (i < lines.length) {
+            const line = lines[i];
+            if (line.indexOf('|') !== -1 && i + 1 < lines.length && isSeparator(lines[i + 1]) && lines[i + 1].indexOf('-') !== -1) {
+                const headers = splitRow(line);
+                const aligns = splitRow(lines[i + 1]).map(function(c) {
+                    if (c.startsWith(':') && c.endsWith(':')) return 'center';
+                    if (c.endsWith(':')) return 'right';
+                    return 'left';
+                });
+                const cellStyle = function(idx) {
+                    return 'border:1px solid #ddd;padding:6px 10px;text-align:' + (aligns[idx] || 'left') + ';';
+                };
+                let html = '<table style="border-collapse:collapse;width:100%;margin:12px 0;"><thead><tr>';
+                html += headers.map(function(h, idx) {
+                    return '<th style="' + cellStyle(idx) + 'background:#f5f5f5;">' + h + '</th>';
+                }).join('');
+                html += '</tr></thead><tbody>';
+                i += 2;
+                while (i < lines.length && lines[i].indexOf('|') !== -1 && lines[i].trim() !== '') {
+                    const cells = splitRow(lines[i]);
+                    html += '<tr>' + cells.map(function(c, idx) {
+                        return '<td style="' + cellStyle(idx) + '">' + c + '</td>';
+                    }).join('') + '</tr>';
+                    i++;
+                }
+                html += '</tbody></table>';
+                out.push(html);
+            } else {
+                out.push(line);
+                i++;
+            }
+        }
+        return out.join('\n');
+    },
+
+    /**
      * 轻量 Markdown 转 HTML 转换
      */
     simpleMarkdownToHtml: function(md) {
         if (!md) return '';
 
-        let html = this.escapeHtml(md);
+        let html = this.convertMarkdownTables(this.escapeHtml(md));
 
         // 代码块 (```...```)
         html = html.replace(/```(\w*)\n([\s\S]*?)```/g, function(match, lang, code) {
@@ -654,6 +722,10 @@ window.AnnotationAnalysis = {
         html = html.replace(/(<\/h[1-6]>)\s*<\/p>/g, '$1');
         html = html.replace(/<p>\s*(<ul>)/g, '$1');
         html = html.replace(/(<\/ul>)\s*<\/p>/g, '$1');
+        html = html.replace(/<p>\s*(<table)/g, '$1');
+        html = html.replace(/(<\/table>)\s*<\/p>/g, '$1');
+        html = html.replace(/<br>\s*(<(?:table|h[1-6]|ul|pre|blockquote)[\s>])/g, '$1');
+        html = html.replace(/(<\/(?:table|h[1-6]|ul|pre|blockquote)>)\s*<br>/g, '$1');
         html = html.replace(/<p>\s*(<pre>)/g, '$1');
         html = html.replace(/(<\/pre>)\s*<\/p>/g, '$1');
         html = html.replace(/<p>\s*(<blockquote>)/g, '$1');

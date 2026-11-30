@@ -1076,6 +1076,10 @@ class ProjectCRUD:
         if not db_model:
             return False
 
+        # 同步清理该项目的 LLM 分析缓存，避免项目 ID 被复用时展示旧报告
+        db.query(LlmAnalysisCacheModel).filter(
+            LlmAnalysisCacheModel.project_id == project_id
+        ).delete(synchronize_session=False)
         db.delete(db_model)
         db.commit()
         return True

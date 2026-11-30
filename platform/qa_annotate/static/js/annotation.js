@@ -98,6 +98,13 @@ async function initAnnotation(datasetId) {
         await loadAnnotationConfigs(currentDatasetId);
         await loadAnnotationResults(currentDatasetId); // 先加载标注结果
         await loadQAList(currentDatasetId); // 再加载和渲染列表
+        // 默认打开第一条未标注的QA对（接着上次继续）；全部已标注则打开第一条
+        if (qaPairsList.length > 0) {
+            const target = qaPairsList.find(qa => !isItemAnnotated(qa.id)) || qaPairsList[0];
+            await loadQAPair(target.id);
+            const activeItem = document.querySelector('#qaListBody .qa-list-item.active');
+            if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+        }
         setupScrollListener(); // 设置滚动监听
     } catch (error) {
         console.error(t('error.initAnnotationPageFailed') + ':', error);

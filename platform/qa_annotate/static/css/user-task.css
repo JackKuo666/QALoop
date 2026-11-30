@@ -159,19 +159,23 @@
     border-radius: 3px;
 }
 
-.task-progress-bar-low {
+.task-progress-bar-low,
+.task-progress-bar.progress-bar-low {
     background: #f44336;
 }
 
-.task-progress-bar-medium {
+.task-progress-bar-medium,
+.task-progress-bar.progress-bar-medium {
     background: #ff9800;
 }
 
-.task-progress-bar-high {
+.task-progress-bar-high,
+.task-progress-bar.progress-bar-high {
     background: #4caf50;
 }
 
-.task-progress-bar-complete {
+.task-progress-bar-complete,
+.task-progress-bar.progress-bar-complete {
     background: #2196f3;
 }
 

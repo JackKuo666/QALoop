@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 
+from sqlalchemy import text
+
 from qa_annotate.config import settings
 from qa_annotate.database.base import SessionLocal
 from qa_annotate.database.crud import LlmAnalysisCacheCRUD, SystemConfigCRUD
@@ -18,7 +20,6 @@ _DEMO_ANALYSIS_FILES = {
     "zh": _SEED_DIR / "llm-analysis-2026-06-15_zh.md",
     "en": _SEED_DIR / "llm-analysis-2026-06-15_en.md",
 }
-_DEMO_ANALYSIS_NOTES_COUNT = 4
 
 
 def ensure_llm_config() -> None:
@@ -61,6 +62,17 @@ def seed_demo_llm_analysis() -> None:
             print("无项目数据，跳过 Demo LLM 分析报告导入")
             return
 
+        notes_count = db.execute(
+            text(
+                "SELECT COUNT(*) FROM annotation_results r "
+                "JOIN datasets d ON d.id = r.dataset_id "
+                "WHERE d.project_id = :pid AND r.notes IS NOT NULL AND TRIM(r.notes) <> ''"
+            ),
+            {"pid": project.id},
+        ).scalar() or 0
+        model_config = SystemConfigCRUD.get_by_key(db, key="llm_model_name")
+        model_name = model_config.value if model_config else settings.LLM_MODEL_NAME
+
         for language, path in _DEMO_ANALYSIS_FILES.items():
             if not path.exists():
                 print(f"未找到 {path.name}，跳过")
@@ -74,8 +86,8 @@ def seed_demo_llm_analysis() -> None:
                 db=db,
                 project_id=project.id,
                 analysis_text=path.read_text(encoding="utf-8"),
-                model_name=settings.LLM_MODEL_NAME,
-                notes_count=_DEMO_ANALYSIS_NOTES_COUNT,
+                model_name=model_name,
+                notes_count=notes_count,
                 language=language,
             )
             print(f"已导入 Demo LLM 分析报告: project={project.id} lang={language}")

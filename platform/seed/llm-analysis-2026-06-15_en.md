@@ -1,271 +1,77 @@
 ## Overview
 
-The current project is in an early stage with a small dataset (50 QA pairs) and low full-coverage annotation (20%). One scoring config (“test1111”) has full coverage and shows a mid–low average score (2.66/5), suggesting overall quality is mediocre with few very good items. The domain relevance config has low coverage (20%) but indicates most items are at best moderately useful. Annotation notes are sparse and low-content, which limits diagnostic detail. The pipeline likely needs substantial quality improvements and better-designed annotation guidance.
+The project contains 50 QA pairs across two datasets. Forty pairs have at least one annotation, but only 10 are fully annotated. Overall quality scores are available for 40 pairs; domain relevance and value judgments are available for only 10.
 
----
+The available results indicate substantial room for improvement: 17 of 40 scored pairs received a 1 or 2, and only 8 received a 4. Notes point to weak evidence grounding, long questions with stacked premises, insufficiently qualified conclusions, and limited practical or testable detail. These findings are directional: the relevance sample and note counts are small, and the selection of annotated pairs is unknown.
 
 ## Annotation Results Analysis
 
-### 1. Overall annotation coverage
+### Overall Quality Score
 
-- Total QA pairs: 50  
-- At least one config annotated: 50 (100%)  
-- Fully annotated (all configs): 10 (20%)
+| Score | Count | Share of scored pairs |
+|---|---:|---:|
+| 1 | 4 | 10.0% |
+| 2 | 13 | 32.5% |
+| 3 | 15 | 37.5% |
+| 4 | 8 | 20.0% |
+| 5 | 0 | 0.0% |
 
-Implications:
-- Most QA pairs only have partial evaluation.  
-- Any conclusions about “领域相关性与价值” are based on a small subset (10 items), so domain-related findings are indicative but not robust.  
-- For pipeline iteration, the test1111 score data is more reliable than the domain relevance labels.
+- **42.5%** of scored pairs received a 1 or 2; **37.5%** received a 3. This suggests that many pairs need revision, although the score rubric and acceptance threshold are not provided.
+- No pair received a 5. This may reflect a quality ceiling, a strict rubric, or the sample selected for annotation; the data cannot distinguish among these explanations.
+- The distribution yields an exact mean of **2.675**. The reported 2.67 may result from truncation; the reporting pipeline should verify its rounding convention.
 
-### 2. Config: `test1111` (score 1–5)
+### Domain Relevance and Value
 
-- Coverage: 50/50 (100%)  
-- Average score: 2.66  
-- Distribution:  
-  - 1: 6  
-  - 2: 16  
-  - 3: 18  
-  - 4: 9  
-  - 5: 1  
+Of the 10 annotated pairs, 2 were judged strongly relevant and practically valuable in context, while 4 were partially relevant with limited value and 4 were relevant but mediocre in value. Thus, **8 of 10** received a limited-or-mediocre value judgment.
 
-Observations:
-- Scores cluster in the mid range (2–3): 34/50 (68%).  
-- Very high quality (score 5) is almost absent (1/50 = 2%).  
-- Very low quality (score 1) exists but is not dominant (12%).  
-- The long “tail” of 2–3 indicates many “acceptable but flawed” QAs rather than clearly good or clearly bad.
+This is a small sample and may not represent the full dataset. It does, however, suggest that topical relevance alone is not ensuring useful or sufficiently specific QA content. Category balance and annotation bias cannot be assessed reliably without the full category definitions, sampling method, and annotator-level results.
 
-Potential interpretations:
-- The generation pipeline produces content that is rarely excellent and often requires improvement to reach high-quality standards.  
-- Scoring rubric may be applied conservatively; annotators might be hesitant to give 4–5 unless an item is near-perfect.  
-- There might be limited diversity in quality: mostly similar “average” level outputs, potentially due to conservative generation settings or prompt patterns.
+### Coverage and Comparability
 
-### 3. Config: `领域相关性与价值` (single_choice)
-
-- Coverage: 10/50 (20%)  
-- Labels:
-  - 相关性强，有实用价值但需结合具体场景: 2  
-  - 部分相关，价值有限: 4  
-  - 相关但价值平庸: 4  
-
-Observations:
-- No items are marked as “完全无关 / 无价值” (if such a category exists) in this small sample.  
-- Only 2/10 items are both strongly relevant and practically valuable.  
-- 8/10 items are either partially relevant with limited value or just mediocre in value.  
-
-Implications:
-- Within the small subset, “truly valuable” QAs are a minority.  
-- The data may be somewhat on-topic but often lacks strong practical utility.  
-- There might be a tendency to avoid extreme negative labels, similar to the test1111 scoring distribution.
-
----
+Only **20%** of pairs are fully annotated, while 10 pairs have no annotation. Comparisons across the two datasets, domains, or annotators are not supported by the supplied breakdown. Completing annotations and tracking results by dataset and annotator should precede strong conclusions about distribution or bias.
 
 ## Annotation Notes Analysis
 
-Notes are very sparse and mostly low information:
+The 14 notes provide concrete examples, but their counts should not be treated as dataset-wide prevalence estimates.
 
-### `test1111` notes (3)
-
-1. “可以的” (“OK / acceptable”)  
-2. “发发” (likely filler, typo, or non-meaningful content)  
-3. “答复” (“reply”, essentially restating the concept)
-
-### `领域相关性与价值` notes (1)
-
-1. “不太确定” (“not quite sure / uncertain”)
-
-Key observations:
-- Almost no detailed, diagnostic feedback (e.g., no mention of specific issues like hallucinations, ambiguity, missing context, etc.).
-- At least one annotator expresses uncertainty about how to label domain relevance/value (“不太确定”).  
-- Some notes (“发发”) suggest that annotators may not be using the remark field strictly for substantive comments, or the system did not clearly explain the purpose of the notes.
-
-Implications:
-- The current annotation guideline may be insufficiently clear or detailed, especially for “领域相关性与价值”.  
-- Lack of structured error tags or required fields leads to low-quality notes, making it hard to trace back specific failure modes in the QA generation.  
-- Annotators may not see strong incentives or instructions to provide detailed notes.
-
----
+- **Evidence and qualification:** One answer was generated from a paper title without experimental evidence; another made an overly absolute claim without storage conditions. A relevance note questioned whether an “overall activator” judgment depended on the significance threshold.
+- **Question construction:** Two quality notes flag long stems with stacked premises. One recommends splitting a question.
+- **Specificity and value:** Notes mention generic answers, a brief functional-redundancy argument, and conclusions without testable details or a clear breeding application.
+- **Duplication:** One pair was flagged as very similar to a previous question.
+- **Positive examples:** Annotators praised justified tissue selection, a complete reasoning chain, clear control design, and an answer that handled technical detail at an appropriate difficulty.
 
 ## QA Generation Pipeline Improvement Suggestions
 
-Below are concrete, pipeline-oriented suggestions grouped by theme.
+### 1. Require evidence-grounded generation
 
-### 1. Data Quality Issues to Address
+- Generate questions from substantive source passages rather than titles alone. Require each draft to include source passage identifiers and a short evidence span for every substantive answer claim.
+- Add a validation check for whether the evidence supports the answer, including experimental conditions, controls, and significance thresholds where relevant. Reject or route unsupported claims for human review.
+- In generation prompts, require conditional wording when findings depend on storage conditions, thresholds, or other assumptions. Permit the model to state that evidence is insufficient instead of forcing a conclusion.
 
-Based on the mid–low scores and “mediocre but relevant” domain labels, common likely issues include:
+### 2. Improve question and answer construction
 
-1. **Shallow or generic answers**
-   - Many items appear “OK” but not excellent (scores 2–3; “价值平庸”).
-   - Likely issues:
-     - Answers too generic or high-level.
-     - Lack of concrete examples or actionable detail.
-     - Not sufficiently adapted to the specific scenario implied by the question.
+- Prompt for **one primary question per item**, with only the premises needed to answer it. Add a screening rule to flag unusually long stems or multiple dependent questions for splitting.
+- Require answers to explain the reasoning connecting evidence to conclusions, including relevant controls or alternative explanations where the source supports them.
+- For application-oriented questions, ask for a concrete use case or testable next step **only when supported by the source**. Retain clearly labeled basic-research questions rather than inventing practical applications.
 
-2. **Limited practical value**
-   - Only 2/10 in the domain config are “相关性强，有实用价值”.
-   - Likely issues:
-     - Answers may restate obvious information without deeper insights.
-     - Missing domain-specific constraints (e.g., industry standards, real-world constraints).
+### 3. Add staged quality control
 
-3. **Unclear relevance / annotator uncertainty**
-   - “不太确定” indicates:
-     - QA context may be ambiguous (unclear domain or target use case).
-     - Label definitions for “相关性 / 价值” are not clear enough.
-  
-Given the lack of explicit error notes, you should explicitly check for:
-- Hallucinations or factual inaccuracies.
-- Misinterpretation of the question (answering a different question).
-- Incomplete answers (missing key parts).
-- Overly verbose but low-information answers.
+1. **Automated checks:** Flag missing evidence spans, absolute language, long or multi-part stems, and exact or near duplicates.
+2. **Claim review:** Use an independent model pass to compare each answer against its cited evidence and flag unsupported claims or omitted conditions; send uncertain cases to a human reviewer.
+3. **Human review:** Prioritize low-scoring items and items flagged for factual support, significance thresholds, or practical value. Record whether each item is accepted, revised, or rejected.
+4. **Annotator calibration:** Define score anchors and relevance categories with examples, then double-annotate a sample to measure agreement before attributing patterns to model quality or annotator bias.
 
-### 2. Generation Strategy Adjustments
+### 4. Optimize generation and data distribution through experiments
 
-To move more items from score 2–3 into 4–5 and increase “strongly relevant and valuable” items, consider the following:
+- Run a small controlled comparison of prompt versions and candidate models or sampling settings on the same source material. Evaluate evidence support, question clarity, duplication, and human-rated quality—not just output volume.
+- Track source, dataset, topic, question type, difficulty, and intended use for each pair. Use these tags to identify coverage gaps and set quotas only after inspecting the actual source distribution.
+- Deduplicate across the full pool, including across datasets, before train/evaluation splitting. Review semantic matches manually when they may represent distinct questions.
 
-#### 2.1 Prompt design
+### 5. Improve measurement coverage
 
-1. **Explicit quality criteria in the prompt**
-   - Add clear instructions such as:
-     - “Answer concisely but with sufficient detail to be practically useful.”
-     - “If the question is ambiguous, state your assumptions explicitly.”
-     - “Provide domain-specific examples or scenarios where relevant.”
-   - Include negative instructions:
-     - “Avoid generic, vague statements.”
-     - “Do not repeat the question; focus on providing new information.”
-
-2. **Domain anchoring**
-   - If the dataset targets a specific domain, explicitly include:
-     - Domain description.
-     - Target user persona (e.g., junior engineer vs. manager).
-     - Usage scenario.
-   - Example:
-     - “You are answering questions for [domain] practitioners. Focus on practical steps, tools, and best practices used in real projects.”
-
-3. **Structured answer templates**
-   - For certain question types (how-to, comparison, definition), impose soft templates:
-     - Definition → Key points → Example → Short summary.
-     - Steps → Warnings/pitfalls → Practical tips.
-   - This improves consistency and usefulness, making 4–5 scores more likely.
-
-4. **Encourage self-checking**
-   - Add meta instructions:
-     - “Before finalizing the answer, verify that all parts of the question are addressed and that no unsupported claims are made.”
-
-#### 2.2 Model selection and parameters
-
-1. **Model choice**
-   - If using smaller or older models for generation, consider:
-     - Upgrading to a stronger model for complex or domain-heavy content.
-     - Using a two-stage pipeline: initial generation by a fast model, refinement by a stronger one.
-
-2. **Decoding parameters**
-   - If current outputs are too safe and generic:
-     - Slightly increase temperature/top-p to allow more diverse, richer content.
-   - If outputs are verbose but not better:
-     - Lower maximum tokens and instruct for concise but rich answers.  
-     - Use a constraint like “limit to X words, but ensure all key aspects are covered.”
-
-3. **Two-pass generation**
-   - Pass 1: Generate a structured outline (key points to cover).  
-   - Pass 2: Generate the final answer based on the outline.  
-   - This often improves completeness and coherence, especially for multi-part questions.
-
-### 3. Quality Control and Screening
-
-Given the mid-range scores, adding QA-specific quality checks before finalizing items is essential.
-
-#### 3.1 Automatic filters
-
-1. **Consistency & completeness check (LLM-as-judge)**
-   - Use a separate model to evaluate each generated QA pair, with a rubric aligned with `test1111` and “领域相关性与价值”:
-     - Does the answer directly address the question?
-     - Is it factually plausible? (flag potential hallucinations)
-     - Is it practically useful in the stated domain?
-   - Discard or send for manual review any items judged as:
-     - Very low quality (equivalent to 1–2).
-     - Low relevance / value.
-
-2. **Length and redundancy checks**
-   - Use simple rules:
-     - Discard answers that are too short (likely superficial) or excessively long with low information density (based on simple heuristics like type-token ratio or repeated phrases).
-
-3. **Duplicate or near-duplicate detection**
-   - Use embeddings to detect near-duplicate questions or answers.
-   - Remove or down-sample highly similar QA pairs to increase diversity and avoid many similar mid-quality items.
-
-#### 3.2 Human-in-the-loop review
-
-1. **Double annotation for a sample**
-   - For a subset of items, obtain test1111 scores from two annotators.
-   - Measure agreement:
-     - If agreement is low, refine guidelines and rubric.
-     - If agreement is reasonable, use consensus scores to tune automatic filters.
-
-2. **Structured error tags**
-   - Update annotation interface to include checkboxes/tags like:
-     - [ ] Factual error  
-     - [ ] Irrelevant answer  
-     - [ ] Too generic  
-     - [ ] Incomplete  
-     - [ ] Poor clarity/structure  
-     - [ ] Domain mismatch
-   - Make at least one error tag mandatory when giving low scores (1–2).
-   - This will immediately increase the diagnostic value of annotations.
-
-3. **Guided free-text notes**
-   - Change the “note” field label to something like:
-     - “Briefly describe what is wrong or could be improved (e.g., missing details, unclear, off-topic).”
-   - Provide examples of good notes:
-     - “Missed addressing part B of the question.”
-     - “Answer is correct but too high-level; lacks domain-specific examples.”
-
-### 4. Data Distribution and Coverage Optimization
-
-Even with a small dataset, you can start improving diversity and domain coverage.
-
-#### 4.1 Balanced question types
-
-- Review the 50 questions (internally) to identify underrepresented types:
-  - Definitions/Concepts  
-  - How-to/Procedures  
-  - Comparisons/Trade-offs  
-  - Scenario-based questions  
-  - Error analysis/debugging type questions (if relevant to domain)
-- For any underrepresented type, generate additional QAs with prompts targeting those structures.
-
-#### 4.2 Domain-specific coverage
-
-- If “领域相关性与价值” is important, define:
-  - Core subtopics in the domain.
-  - Realistic user roles (e.g., beginner, intermediate, expert).
-- Ensure questions are sampled to cover:
-  - Different subtopics uniformly.
-  - Different difficulty levels (basic vs advanced).
-- Use prompt variations:
-  - “Generate beginner-level questions about X.”
-  - “Generate advanced troubleshooting questions about Y.”
-
-#### 4.3 Difficulty and depth control
-
-- Explicitly generate:
-  - Simple questions for basic concepts (but ensure answers are clear and correct).  
-  - Complex, multi-step scenario questions for deeper analysis, using more powerful models and more rigorous validation.
-
-#### 4.4 Active learning loop
-
-- Use existing annotations:
-  - Focus improvement on patterns common in low-scoring items (when more notes become available).
-  - For borderline items (score 2–3), adjust prompts and re-generate, then re-evaluate to see whether scores shift upward.
-
----
+- Complete both annotation configurations for the remaining pairs, prioritizing a sample from each dataset if full annotation cannot be completed immediately.
+- Report quality and relevance jointly and by dataset, alongside annotation coverage. This will show whether low-value judgments coincide with low quality scores and where pipeline changes have the greatest effect.
 
 ## Summary
 
-- Current QA quality is mostly mediocre: the average score is 2.66/5, with almost no top-quality (score 5) items and only 2/10 QAs rated as strongly relevant and practically valuable.
-- Annotation coverage is incomplete (20% full coverage), and notes are sparse and largely non-diagnostic, indicating a need for clearer annotation guidelines and structured error tagging.
-- To improve the QA generation pipeline, prioritize:
-  1) Better prompts: explicit quality criteria, domain anchoring, structured answer templates, and self-check instructions.  
-  2) Stronger and more controlled generation: model upgrades where needed, tuned decoding, and possibly two-pass generation (outline + final answer).  
-  3) Robust quality control: LLM-as-judge filters, heuristic checks, mandatory error tags, and improved annotator guidance.  
-  4) Data distribution optimization: balance question types and domain subtopics, and systematically cover different difficulty levels.
-
-Implementing these pipeline improvements should shift the score distribution toward 4–5, increase the proportion of “strongly relevant, practically valuable” QAs, and make future annotation data far more useful for iterative refinement.
+The strongest current signals are low-to-middling quality scores, limited value in the small relevance sample, and notes flagging weak grounding, overlong questions, insufficient qualification, and duplication. The highest priorities are to require traceable evidence, validate claims and conditions, simplify question construction, and expand annotation coverage before drawing broader distributional conclusions.

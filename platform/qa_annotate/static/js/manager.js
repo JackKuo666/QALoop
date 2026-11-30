@@ -2167,6 +2167,14 @@ async function handleImportDatasetToProject() {
     }
 }
 
+// 标注类型的显示名称（score -> Score / 打分），翻译缺失时回退为原始值
+function annotationTypeLabel(type) {
+    if (!type) return '-';
+    const key = `config.types.${type}`;
+    const label = t(key);
+    return label && label !== key ? label : type;
+}
+
 async function loadProjectConfigs(projectId) {
     try {
         const configs = await getProjectConfigs(projectId);
@@ -2212,7 +2220,7 @@ function renderProjectConfigsTable(configs) {
             </td>
             <td>${config.id}</td>
             <td>${escapeHtml(config.name)}</td>
-            <td>${escapeHtml(config.annotation_type || config.type || '-')}</td>
+            <td>${escapeHtml(annotationTypeLabel(config.annotation_type || config.type))}</td>
             <td>${escapeHtml(config.description || '-')}</td>
             <td><span class="status-badge ${config.required ? 'active' : 'inactive'}">
                 ${config.required ? t('common.yes') : t('common.no')}
@@ -2247,7 +2255,7 @@ async function showAddConfigToProjectModal() {
                     <select id="configSelectForProject" required>
                         <option value="">${t('project.selectConfigPlaceholder')}...</option>
                         ${availableConfigs.map(c => `
-                            <option value="${c.id}">${escapeHtml(c.name)} (ID: ${c.id}, ${t('config.configType')}: ${c.annotation_type || c.type || '-'})</option>
+                            <option value="${c.id}">${escapeHtml(c.name)} (ID: ${c.id}, ${t('config.configType')}: ${annotationTypeLabel(c.annotation_type || c.type)})</option>
                         `).join('')}
                     </select>
                 </div>

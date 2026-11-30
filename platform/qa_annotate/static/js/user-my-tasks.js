@@ -153,7 +153,7 @@
                 await apiPost(`/datasets/tasks/${datasetId}/release`, {});
 
                 // 显示成功消息
-                showSuccess(t('task.taskReleased'));
+                showSuccess(t('error.taskReleased'));
 
                 // 刷新任务列表
                 this.loadMyTasks();
@@ -175,18 +175,18 @@
 
                 if (diff < 0) {
                     // 已过期
-                    return `<span class="deadline-countdown expired">${formattedDate} (${t('task.expired')})</span>`;
+                    return `<span class="deadline-countdown expired">${formattedDate} (${t('error.expired')})</span>`;
                 } else if (diff < 24 * 60 * 60 * 1000) {
                     // 少于24小时
                     const hours = Math.floor(diff / (60 * 60 * 1000));
                     const minutes = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
-                    const timeLeft = t('task.expiresInMinutes', { hours: hours, minutes: minutes });
+                    const timeLeft = t('error.expiresInHours', { hours: hours, minutes: minutes });
                     return `<span class="deadline-countdown danger">${formattedDate}<br><small>${timeLeft}</small></span>`;
                 } else if (diff < 3 * 24 * 60 * 60 * 1000) {
                     // 少于3天
                     const days = Math.floor(diff / (24 * 60 * 60 * 1000));
                     const hours = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
-                    const timeLeft = t('task.expiresInHours', { days: days, hours: hours });
+                    const timeLeft = t('error.expiresIn', { days: days, hours: hours });
                     return `<span class="deadline-countdown warning">${formattedDate}<br><small>${timeLeft}</small></span>`;
                 } else {
                     // 还有充足时间

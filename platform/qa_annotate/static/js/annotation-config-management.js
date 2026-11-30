@@ -150,7 +150,7 @@
                     <td><span class="status-badge">${this.getAnnotationTypeLabel(config.annotation_type)}</span></td>
                     <td>${escapeHtml(config.description || '-')}</td>
                     <td><span class="status-badge ${config.required ? 'active' : 'inactive'}">
-                        ${config.required ? t('status.active') : t('status.inactive')}
+                        ${config.required ? t('common.yes') : t('common.no')}
                     </span></td>
                     <td class="datasets-count">${t('common.loading')}</td>
                     <td>${formatDateTime(config.created_at)}</td>
@@ -224,7 +224,7 @@
                             <input type="text" id="name" value="${config ? escapeHtml(config.name) : ''}" required>
                         </div>
                         <div class="form-group">
-                            <label>${t('config.description')}</label>
+                            <label>${t('config.configDescription')}</label>
                             <textarea id="description">${config ? escapeHtml(config.description || '') : ''}</textarea>
                         </div>
                         <div class="form-group">
@@ -237,7 +237,7 @@
                         <div class="form-group">
                             <div class="form-check">
                                 <input type="checkbox" id="required" ${config && config.required ? 'checked' : ''}>
-                                <label for="required">${t('config.required')}</label>
+                                <label for="required">${t('config.isRequired')}</label>
                             </div>
                         </div>
                         <div class="form-group">
@@ -322,7 +322,7 @@
             return `
                 <div class="form-group">
                     <label>${t('config.categoriesListHint')}</label>
-                    <textarea id="categories" rows="6" placeholder="${t('config.categoriesExample')}">${escapeHtml(categories)}</textarea>
+                    <textarea id="categories" rows="6" placeholder="${t('config.categoriesPlaceholder')}">${escapeHtml(categories)}</textarea>
                     <small style="color: #666; display: block; margin-top: 4px;">${t('config.categoriesHelp')}</small>
                 </div>
             `;
@@ -344,7 +344,7 @@
             const optionsHtml = options.map((opt, index) => `
                 <div class="option-item" style="border: 1px solid #e0e0e0; padding: 12px; margin-bottom: 12px; border-radius: 6px; background: #f9f9f9;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <strong>${t('config.option')} ${index + 1}</strong>
+                        <strong>${t('config.option', { index: index + 1 })}</strong>
                         <button type="button" class="btn btn-sm btn-danger" onclick="window.AnnotationConfigManagement.removeOption(this)" style="padding: 4px 8px; font-size: 12px;">${t('actions.delete')}</button>
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
@@ -357,7 +357,7 @@
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label>${t('config.optionDescription')}</label>
-                        <input type="text" class="option-description" value="${escapeHtml(opt.description || '')}" placeholder="${t('config.optional')}">
+                        <input type="text" class="option-description" value="${escapeHtml(opt.description || '')}" placeholder="${t('config.optionOptional')}">
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label>${t('config.optionValueRequired')}</label>
@@ -383,7 +383,7 @@
                         <button type="button" class="btn btn-sm btn-primary" onclick="window.AnnotationConfigManagement.addOption()" style="padding: 6px 12px; font-size: 12px;">${t('config.addOption')}</button>
                     </div>
                     <div id="optionsContainer">
-                        ${optionsHtml || `<p style="color: #999; font-style: italic; margin-bottom: 12px;">${t('config.noOptionsHint')}</p>`}
+                        ${optionsHtml || `<p style="color: #999; font-style: italic; margin-bottom: 12px;">${t('config.optionNoOptions')}</p>`}
                     </div>
                 </div>
             `;
@@ -428,7 +428,7 @@
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label>${t('config.optionDescription')}</label>
-                        <input type="text" class="option-description" placeholder="${t('config.optional')}">
+                        <input type="text" class="option-description" placeholder="${t('config.optionOptional')}">
                     </div>
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label>${t('config.optionValueRequired')}</label>
@@ -456,7 +456,7 @@
 
             // 如果没有选项了，显示提示
             if (container.querySelectorAll('.option-item').length === 0) {
-                container.innerHTML = `<p style="color: #999; font-style: italic; margin-bottom: 12px;">${t('config.noOptionsHint')}</p>`;
+                container.innerHTML = `<p style="color: #999; font-style: italic; margin-bottom: 12px;">${t('config.optionNoOptions')}</p>`;
             }
         },
 
@@ -521,10 +521,10 @@
                     const scoreStep = parseFloat(document.getElementById('score_step').value) || 1.0;
 
                     if (isNaN(minScore) || isNaN(maxScore)) {
-                        throw new Error(t('config.scoreMustBeNumber'));
+                        throw new Error(t('config.minMaxNumberError'));
                     }
                     if (minScore >= maxScore) {
-                        throw new Error(t('config.maxScoreMustBeGreaterThanMin'));
+                        throw new Error(t('config.minMaxError'));
                     }
 
                     return {
@@ -566,7 +566,7 @@
                         const enabled = item.querySelector('.option-enabled').checked;
 
                         if (!optionId || !label || !value) {
-                            throw new Error(`${t('config.option')} ${index + 1} ${t('config.optionFieldsRequired')}`);
+                            throw new Error(t('config.optionFieldEmptyError', { index: index + 1 }));
                         }
 
                         // 尝试将值转换为合适的类型
@@ -615,9 +615,9 @@
                 const stats = await apiGet(`/annotation-configs/${configId}/results-count`);
                 if (stats.count > 0) {
                     const datasetsInfo = stats.datasets.length > 0
-                        ? `${t('config.relatedDatasets')}${stats.datasets.map(d => d.name).join('、')}`
+                        ? t('config.datasetsInfo', { datasets: stats.datasets.map(d => d.name).join(', ') })
                         : '';
-                    const message = `${t('config.editBlocked.results', {count: stats.count, datasetCount: stats.dataset_count})}\n${datasetsInfo}\n\n${t('config.editBlocked.instruction')}`;
+                    const message = `${t('config.configExists', {count: stats.count, datasetCount: stats.dataset_count})}\n${datasetsInfo}\n\n${t('config.clearResultsHint').trim()}`;
                     showError(message);
                     return;
                 }
@@ -631,7 +631,7 @@
                     showError(t('config.configNotFound') + ': ' + (error.message || t('common.unknownError')));
                 } else if (error.status === 400) {
                     // 如果统计接口返回400错误，说明有标注结果，错误信息已经包含详细信息
-                    showError(error.message || t('config.editBlocked.defaultMessage'));
+                    showError(error.message || t('config.cannotEditWithResults'));
                 } else {
                     showError(t('config.loadFailed') + ': ' + (error.message || t('common.unknownError')));
                 }
@@ -643,15 +643,15 @@
                 // 先检查是否有标注结果
                 const stats = await apiGet(`/annotation-configs/${configId}/results-count`);
                 if (stats.count === 0) {
-                    showError(t('config.noResultsToClear'));
+                    showError(t('config.configNoResults'));
                     return;
                 }
 
                 // 显示确认对话框，包含详细信息
                 const datasetsInfo = stats.datasets.length > 0
-                    ? `${t('config.relatedDatasets')}${stats.datasets.map(d => d.name).join('、')}\n`
+                    ? t('config.datasetsInfo', { datasets: stats.datasets.map(d => d.name).join(', ') }) + '\n'
                     : '';
-                const message = `${t('config.clearResultsConfirm')}\n\n${t('config.resultsCount')}${stats.count} ${t('config.items')}\n${t('config.datasetCount')}${stats.dataset_count} ${t('config.units')}\n${datasetsInfo}\n${t('config.irreversibleOperation')}`;
+                const message = `${t('config.clearResultsConfirm')}\n\n${t('config.resultsCount', { count: stats.count })}\n${t('config.datasetCount', { datasetCount: stats.dataset_count })}\n${datasetsInfo}${t('config.operationUnrecoverable').trim()}`;
 
                 if (!confirm(message)) {
                     return;
@@ -659,7 +659,7 @@
 
                 // 调用清除接口
                 const result = await apiDelete(`/annotation-configs/${configId}/results`);
-                showSuccess(result.message || `${t('config.clearedResults')} ${result.deleted_count || 0} ${t('config.items')}`);
+                showSuccess(result.message || t('config.clearedSuccess', { deleted_count: result.deleted_count || 0 }));
 
                 // 刷新配置列表
                 this.loadAnnotationConfigs();
@@ -679,15 +679,15 @@
                 const stats = await apiGet(`/annotation-configs/${configId}/results-count`);
                 if (stats.count > 0) {
                     const datasetsInfo = stats.datasets.length > 0
-                        ? `${t('config.relatedDatasets')}${stats.datasets.map(d => d.name).join('、')}`
+                        ? t('config.datasetsInfo', { datasets: stats.datasets.map(d => d.name).join(', ') })
                         : '';
-                    const message = `${t('config.deleteBlocked.results', {count: stats.count, datasetCount: stats.dataset_count})}\n${datasetsInfo}\n\n${t('config.deleteBlocked.instruction')}`;
+                    const message = `${t('config.configCantDelete', {count: stats.count, datasetCount: stats.dataset_count})}\n${datasetsInfo}\n\n${t('config.clearResultsHint').trim()}`;
                     showError(message);
                     return;
                 }
 
                 // 如果没有标注结果，显示确认对话框
-                if (!confirm(t('config.deleteConfirm'))) {
+                if (!confirm(t('config.deleteConfigConfirm'))) {
                     return;
                 }
 
@@ -704,7 +704,7 @@
                     showError(t('config.configNotFound') + ': ' + (error.message || t('common.unknownError')));
                 } else if (error.status === 400) {
                     // 如果统计接口或删除接口返回400错误，说明有标注结果，错误信息已经包含详细信息
-                    showError(error.message || t('config.deleteBlocked.defaultMessage'));
+                    showError(error.message || t('config.cannotDeleteWithResults'));
                 } else {
                     showError(t('config.deleteFailed') + ': ' + (error.message || t('common.unknownError')));
                 }
@@ -712,7 +712,7 @@
         },
 
         showConfigUsage: function() {
-            // 构建标注配置功能说明内容
+            // 构建标注配置功能说明内容（文案全部来自 locales 中已有的平铺键）
             const usageContent = `
                 <div style="max-width: 800px; line-height: 1.6;">
                     <div style="margin-bottom: 20px;">
@@ -720,71 +720,71 @@
                             ${t('config.usage.title')}
                         </h3>
                         <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-top: 10px;">
-                            <h4 style="margin-top: 0; color: #2196F3;">${t('config.usage.section1.title')}</h4>
+                            <h4 style="margin-top: 0; color: #2196F3;">${t('config.usage.section1')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>${t('config.usage.section1.item1')}</li>
-                                <li>${t('config.usage.section1.item2')}</li>
-                                <li>${t('config.usage.section1.item3')}</li>
-                                <li>${t('config.usage.section1.item4')}</li>
+                                <li>${t('config.usage.section1Item1')}</li>
+                                <li>${t('config.usage.section1Item2')}</li>
+                                <li>${t('config.usage.section1Item3')}</li>
+                                <li>${t('config.usage.section1Item4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section2.title')}</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section2')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li><strong>${t('config.usage.section2.score')}：</strong>${t('config.usage.section2.scoreDesc')}</li>
-                                <li><strong>${t('config.usage.section2.category')}：</strong>${t('config.usage.section2.categoryDesc')}</li>
-                                <li><strong>${t('config.usage.section2.text')}：</strong>${t('config.usage.section2.textDesc')}</li>
-                                <li><strong>${t('config.usage.section2.singleChoice')}：</strong>${t('config.usage.section2.singleChoiceDesc')}</li>
-                                <li><strong>${t('config.usage.section2.multiChoice')}：</strong>${t('config.usage.section2.multiChoiceDesc')}</li>
-                                <li><strong>${t('config.usage.section2.binary')}：</strong>${t('config.usage.section2.binaryDesc')}</li>
+                                <li>${t('config.usage.section2Item1')}</li>
+                                <li>${t('config.usage.section2Item2')}</li>
+                                <li>${t('config.usage.section2Item3')}</li>
+                                <li>${t('config.usage.section2Item4')}</li>
+                                <li>${t('config.usage.section2Item5')}</li>
+                                <li>${t('config.usage.section2Item6')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section3.title')}</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section3')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>${t('config.usage.section3.item1')}</li>
-                                <li>${t('config.usage.section3.item2')}</li>
-                                <li>${t('config.usage.section3.item3')}</li>
-                                <li>${t('config.usage.section3.item4')}</li>
+                                <li>${t('config.usage.section3Item1')}</li>
+                                <li>${t('config.usage.section3Item2')}</li>
+                                <li>${t('config.usage.section3Item3')}</li>
+                                <li>${t('config.usage.section3Item4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section4.title')}</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section4')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>${t('config.usage.section4.item1')}</li>
-                                <li>${t('config.usage.section4.item2')}</li>
-                                <li>${t('config.usage.section4.item3')}</li>
-                                <li>${t('config.usage.section4.item4')}</li>
+                                <li>${t('config.usage.section4Item1')}</li>
+                                <li>${t('config.usage.section4Item2')}</li>
+                                <li>${t('config.usage.section4Item3')}</li>
+                                <li>${t('config.usage.section4Item4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section5.title')}</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section5')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>${t('config.usage.section5.item1')}</li>
-                                <li>${t('config.usage.section5.item2')}</li>
-                                <li>${t('config.usage.section5.item3')}</li>
-                                <li>${t('config.usage.section5.item4')}</li>
+                                <li>${t('config.usage.section5Item1')}</li>
+                                <li>${t('config.usage.section5Item2')}</li>
+                                <li>${t('config.usage.section5Item3')}</li>
+                                <li>${t('config.usage.section5Item4')}</li>
                             </ul>
 
-                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section6.title')}</h4>
+                            <h4 style="margin-top: 15px; color: #2196F3;">${t('config.usage.section6')}</h4>
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li>${t('config.usage.section6.item1')}</li>
-                                <li>${t('config.usage.section6.item2')}</li>
-                                <li>${t('config.usage.section6.item3')}</li>
-                                <li>${t('config.usage.section6.item4')}</li>
+                                <li>${t('config.usage.section6Item1')}</li>
+                                <li>${t('config.usage.section6Item2')}</li>
+                                <li>${t('config.usage.section6Item3')}</li>
+                                <li>${t('config.usage.section6Item4')}</li>
                             </ul>
                         </div>
                     </div>
 
                     <div style="margin-bottom: 20px;">
                         <h3 style="color: #333; border-bottom: 2px solid #FF9800; padding-bottom: 8px;">
-                            ${t('config.usage.bestPractices.title')}
+                            ${t('config.usage.suggestionsTitle')}
                         </h3>
                         <div style="background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #FF9800; margin-top: 10px;">
                             <ul style="margin: 10px 0; padding-left: 20px;">
-                                <li><strong>${t('config.usage.bestPractices.naming')}：</strong>${t('config.usage.bestPractices.namingDesc')}</li>
-                                <li><strong>${t('config.usage.bestPractices.description')}：</strong>${t('config.usage.bestPractices.descriptionDesc')}</li>
-                                <li><strong>${t('config.usage.bestPractices.required')}：</strong>${t('config.usage.bestPractices.requiredDesc')}</li>
-                                <li><strong>${t('config.usage.bestPractices.projectLevel')}：</strong>${t('config.usage.bestPractices.projectLevelDesc')}</li>
-                                <li><strong>${t('config.usage.bestPractices.datasetLevel')}：</strong>${t('config.usage.bestPractices.datasetLevelDesc')}</li>
-                                <li><strong>${t('config.usage.bestPractices.reuse')}：</strong>${t('config.usage.bestPractices.reuseDesc')}</li>
-                                <li><strong>${t('config.usage.bestPractices.modification')}：</strong>${t('config.usage.bestPractices.modificationDesc')}</li>
+                                <li>${t('config.usage.suggestion1')}</li>
+                                <li>${t('config.usage.suggestion2')}</li>
+                                <li>${t('config.usage.suggestion3')}</li>
+                                <li>${t('config.usage.suggestion4')}</li>
+                                <li>${t('config.usage.suggestion5')}</li>
+                                <li>${t('config.usage.suggestion6')}</li>
+                                <li>${t('config.usage.suggestion7')}</li>
                             </ul>
                         </div>
                     </div>
@@ -792,7 +792,7 @@
             `;
 
             // 显示对话框（隐藏提交按钮，只显示关闭按钮）
-            openModal(t('config.usage.modalTitle'), usageContent, null, true);
+            openModal(t('config.usage.title'), usageContent, null, true);
         },
 
         destroy: function() {

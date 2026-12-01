@@ -754,6 +754,7 @@
                         <small style="color: #666; display: block; margin-top: 4px;">
                             ${t('dataset.jsonlFileHelp')}
                         </small>
+                        <a href="/static/samples/sample_import_dataset.jsonl" download style="display:inline-block;margin-top:6px;">${t('dataset.downloadSampleFile')}</a>
                     </div>
                     <div style="border-top: 1px solid #e0e0e0; margin: 16px 0; padding-top: 16px;">
                         <h4 style="margin: 0 0 12px 0; font-size: 14px; font-weight: bold;">${t('dataset.metadataOptional')}</h4>
@@ -761,7 +762,7 @@
                             ${t('dataset.metadataHelp')}
                         </small>
                         <div class="form-group">
-                            <label>${t('dataset.name')} *</label>
+                            <label>${t('dataset.name')}</label>
                             <input type="text" id="importDatasetName" placeholder="${t('dataset.namePlaceholder')}">
                         </div>
                         <div class="form-group">
@@ -1070,6 +1071,7 @@
                         <small style="color: #666; display: block; margin-top: 4px;">
                             ${t('dataset.jsonlFileHelp')}
                         </small>
+                        <a href="/static/samples/sample_qa_existing_dataset.jsonl" download style="display:inline-block;margin-top:6px;">${t('dataset.downloadSampleFile')}</a>
                     </div>
                     <div class="form-group">
                         <div id="importProgress" style="display: none;">

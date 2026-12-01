@@ -231,3 +231,18 @@ window.addEventListener('DOMContentLoaded', () => {
         // 这里可以根据需要实现
     }
 });
+
+
+// 演示账号快捷填充（点击后填入账号和密码，仍需点击登录）
+document.querySelectorAll('.demo-account').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        document.getElementById('login-username').value = btn.dataset.username;
+        document.getElementById('login-password').value = btn.dataset.password;
+        document.querySelectorAll('.demo-account').forEach((b) => b.classList.toggle('selected', b === btn));
+        hideMessage('login-message');
+    });
+});
+(function () {
+    const preset = document.querySelector('.demo-account[data-username="' + document.getElementById('login-username').value + '"]');
+    if (preset) preset.classList.add('selected');
+})();

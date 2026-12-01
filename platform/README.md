@@ -19,10 +19,12 @@ This Space is a demo environment — **works out of the box with no manual Secre
 
 When you open the Space page, the login form is **pre-filled** with the default admin credentials. Click "Login" to start exploring.
 
-| Item | Default |
-|------|---------|
-| Admin username | `admin` |
-| Admin password | `123456` |
+| Account | Role | Password |
+|---------|------|----------|
+| `admin` | Administrator: create projects, import data, view analysis | `123456` |
+| `jack` | Annotator: claim tasks and annotate | `123456` |
+
+The login page lists both demo accounts and fills the form when you click one. After signing in, a sidebar button switches between `admin` and `jack`.
 
 ### Quick Demo Flow
 
@@ -34,6 +36,16 @@ After login, sample projects and QA data are pre-loaded. You can:
 4. **View analysis / export** — Check annotation progress, LLM analysis reports, and export results
 
 To build from scratch, you can also create projects, configure schemas, and import JSON / CSV data yourself.
+
+### Sample Import Files
+
+Each import dialog has a **Download sample file** link. The files are in `qa_annotate/static/samples/`:
+
+| File | Used by | Format |
+|------|---------|--------|
+| `sample_import_dataset.jsonl` | Import Dataset, Import Dataset to Project, Import Project | JSONL: one dataset metadata line, then 5 QA pairs |
+| `sample_qa_existing_dataset.jsonl` | Import QA into an existing dataset | JSONL: 5 QA pairs only, no metadata line |
+| `sample_seed_questions.csv` | Import CSV on Seed Questions | CSV with the Chinese header row `种子问题,类型,亚类,物种/领域,模型,日期,是否核验` |
 
 ### Demo Sample Data (`seed/demo.sql`)
 

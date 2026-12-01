@@ -69,9 +69,21 @@
                     </div>
                     <div class="form-group">
                         <button type="submit" class="btn btn-primary"><span data-i18n="auth.login">Login</span></button>
-                        <p class="demo-hint" data-i18n="auth.demoHint">Demo: Default admin credentials are pre-filled. Click Login to get started.</p>
+                        <p class="demo-hint" data-i18n="auth.demoHint">Demo: the admin account is pre-filled. You can also try the annotator account below.</p>
                     </div>
                     <div class="message" id="login-message"></div>
+                    <div class="demo-accounts" id="demoAccounts">
+                        <p class="demo-accounts-title" data-i18n="auth.demoAccountsTitle">Demo accounts</p>
+                        <button type="button" class="demo-account" data-username="admin" data-password="123456">
+                            <span class="demo-account-name">admin</span>
+                            <span class="demo-account-role" data-i18n="auth.demoAdminRole">Administrator: create projects, import data, view analysis</span>
+                        </button>
+                        <button type="button" class="demo-account" data-username="jack" data-password="123456">
+                            <span class="demo-account-name">jack</span>
+                            <span class="demo-account-role" data-i18n="auth.demoJackRole">Annotator: claim tasks and annotate</span>
+                        </button>
+                        <p class="demo-accounts-note" data-i18n="auth.demoAccountsNote">Both accounts use the password 123456. After signing in, use the sidebar button to switch between them.</p>
+                    </div>
                 </form>
             </div>
 

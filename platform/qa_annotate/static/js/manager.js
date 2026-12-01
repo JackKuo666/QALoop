@@ -1947,6 +1947,7 @@ async function showImportDatasetToProjectForm() {
                 <small style="color: #666; display: block; margin-top: 4px;">
                     ${t('modal.importJsonlHint')}
                 </small>
+                <a href="/static/samples/sample_import_dataset.jsonl" download style="display:inline-block;margin-top:6px;">${t('dataset.downloadSampleFile')}</a>
                 <div id="importDatasetToProjectFilesList" style="margin-top: 12px; display: none;">
                     <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">${t('modal.selectedFiles')}</h4>
                     <div id="importDatasetToProjectFilesPreview" style="max-height: 200px; overflow-y: auto; border: 1px solid #e0e0e0; padding: 8px; border-radius: 4px;"></div>
@@ -2330,6 +2331,7 @@ function showImportProjectForm() {
                 <small style="color: #666; display: block; margin-top: 4px;">
                     ${t('modal.importJsonlHint')}
                 </small>
+                <a href="/static/samples/sample_import_dataset.jsonl" download style="display:inline-block;margin-top:6px;">${t('dataset.downloadSampleFile')}</a>
                 <div id="importProjectFilesList" style="margin-top: 12px; display: none;">
                     <h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: bold;">${t('modal.selectedFiles')}</h4>
                     <div id="importProjectFilesPreview" style="max-height: 200px; overflow-y: auto; border: 1px solid #e0e0e0; padding: 8px; border-radius: 4px;"></div>
